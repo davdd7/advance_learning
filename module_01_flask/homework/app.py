@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime, timedelta
 from flask import Flask
 import random
 
@@ -10,30 +10,32 @@ cats = ['корниш-рекс', 'русская голубая', 'шотлан�
 
 
 @app.route('/hello_world')
-def hello_world():
+def func_hello_world():
     return 'Привет, мир!'
 
 
 @app.route('/cars')
-def test_function():
+def func_cars():
     global cars
     return ', '.join(cars)
 
 
 @app.route('/cats')
-def test_function():
+def func_cats():
     global cats
     return random.choice(cats)
 
 
 @app.route('/get_time/now')
-def test_function():
-    pass
+def func_time_now():
+    return 'Текущее время: {time}'.format(time=datetime.now().strftime('%H:%M:%S'))
 
 
 @app.route('/get_time/future')
-def test_function():
-    pass
+def func_future_time():
+    after_hour = datetime.now() + timedelta(hours=1)
+    return ('Точное время через час будет {current_time_after_hour}'.
+            format(current_time_after_hour=after_hour.strftime('%H:%M:%S')))
 
 
 @app.route('/get_random_word')
