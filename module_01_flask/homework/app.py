@@ -4,14 +4,18 @@ from flask import Flask
 app = Flask(__name__)
 
 
+cars = ['Chevrolet', 'Renault', 'Ford', 'Lada']
+
+
 @app.route('/hello_world')
-def test_function():
-    pass
+def hello_world():
+    return 'Привет, мир!'
 
 
 @app.route('/cars')
 def test_function():
-    pass
+    global cars
+    return ', '.join(cars)
 
 
 @app.route('/cats')
