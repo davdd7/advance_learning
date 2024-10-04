@@ -15,6 +15,11 @@ $ ps aux > output_file.txt
 
 
 def get_summary_rss(ps_output_file_path: str) -> str:
+    """
+    get rss summary from text file
+    :param ps_output_file_path: file path
+    :return: str info
+    """
     weight: int = 0
     measure: str = 'B'
     with open(ps_output_file_path, 'r') as file:
