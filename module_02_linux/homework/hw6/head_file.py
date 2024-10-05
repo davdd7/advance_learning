@@ -25,15 +25,52 @@ hello wo
 /home/user/module_2/docs/simple.txt 12
 hello world!
 """
+import os
+import sys
+
 
 from flask import Flask
 
+
 app = Flask(__name__)
+
+def humanistic_format(weight: float) -> str:
+    """
+    change to human-reading-format
+    :param weight: mean-weight
+    :return: str
+    """
+    measure = 'B'
+    if weight / 1024 < 1:
+        ...
+    else:
+        weight /= 1024
+        measure = 'KiB'
+        if weight / 1024 < 1:
+            ...
+        else:
+            weight /= 1024
+            measure = 'MiB'
+            if weight / 1024 < 1:
+                ...
+            else:
+                weight /= 1024
+                measure = 'GiB'
+                if weight / 1024 < 1:
+                    ...
+    return f'{round(weight, 1)} {measure}'
 
 
 @app.route("/head_file/<int:size>/<path:relative_path>")
 def head_file(size: int, relative_path: str):
-    ...
+
+    with open(relative_path, 'r', encoding='utf-8') as file:
+        file_size = sys.getsizeof(file)
+        rode_file = file.read(size)
+
+    return f'<i>{os.path.abspath(relative_path)}</i> <b>{humanistic_format(file_size)}</b><br><h3>Content:</h3> {rode_file}'
+
+
 
 
 if __name__ == "__main__":

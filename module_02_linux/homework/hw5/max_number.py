@@ -32,9 +32,9 @@ def max_number(numbers: str):
             else:
                 numbers_list.append(int(i_number))
         except ValueError:
-            errors += f'Error in {count} par. {i_number} is not number\n'
+            errors += f'Error in {count} par. "{i_number}" is not number<br>'
     if len(numbers_list) != 0:
-        return f'{errors}\nMaximum number -- {max(numbers_list)}'
+        return f'{errors}<br>Maximum number -- {max(numbers_list)}'
     else:
         return errors
 
