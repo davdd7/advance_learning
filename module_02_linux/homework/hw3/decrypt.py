@@ -38,7 +38,22 @@ import sys
 
 
 def decrypt(encryption: str) -> str:
-    ...
+    result = ''
+    flag = False
+
+    for index, value in enumerate(encryption):
+
+        if value == '.':
+            if flag:
+                result = result[:len(result) - 1]
+                flag = False
+            else:
+                flag = True
+        else:
+            flag = False
+            result += value
+    return result
+
 
 
 if __name__ == '__main__':
