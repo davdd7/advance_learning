@@ -21,17 +21,48 @@ storage = {}
 
 @app.route("/add/<date>/<int:number>")
 def add(date: str, number: int):
-    ...
+    year = 0
+    month = 0
+    day = 0
+    if len(date) == 8:
+        year = int(date[:4])
+        month = int(date[4:6])
+        day = int(date[6:8])
+    elif len(date) == 7:
+        year = int(date[:4])
+        month = int(date[4:5])
+        day = int(date[5:7])
+        print(year, month, day)
+
+    storage.setdefault(year, {}).setdefault(month, {}).setdefault(day, 0)
+    storage[year][month][day] += number
+    if 'total' in storage[year][month]:
+        storage[year][month]['total'] += number
+    else:
+        storage[year][month]['total'] = number
+
+    if 'total' in storage[year]:
+        storage[year]['total'] += number
+    else:
+        storage[year]['total'] = number
+    print(storage)
+    return f'<h2>You ADD new expense in {date}.<h2><h3>Total day expense {storage[year][month][day]} Jumangule</h3>'
+
 
 
 @app.route("/calculate/<int:year>")
 def calculate_year(year: int):
-    ...
+
+    return (f'<h2>Total expense at {year}:</h2>'
+            f'<h3>{storage.setdefault(year, {'total': 0})['total']} JGL</h3>')
 
 
 @app.route("/calculate/<int:year>/<int:month>")
 def calculate_month(year: int, month: int):
-    ...
+    print(storage)
+    print(storage.setdefault(year, {}).setdefault(month, {'total': 0}))
+    return (f'<h2>Total expense at {year}-{month}:</h2>'
+            f'<h3>{storage.setdefault(year, {}).setdefault(month, {'total': 0})['total']} JGL</h3>')
 
 
 if __name__ == "__main__":
