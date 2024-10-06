@@ -12,6 +12,7 @@ $ ps aux > output_file.txt
 а возвращает суммарный объём потребляемой памяти в человекочитаемом формате.
 Это означает, что ответ надо перевести в байты, килобайты, мегабайты и так далее.
 """
+from typing import Tuple
 
 
 def get_summary_rss(ps_output_file_path: str) -> str:
@@ -21,7 +22,7 @@ def get_summary_rss(ps_output_file_path: str) -> str:
     :return: str info
     """
     weight: int = 0
-    measure: str = 'B'
+    measure_list: Tuple[str, str, str, str, str] = ('B', 'KiB', 'MB', 'GiB', 'TB')
     with open(ps_output_file_path, 'r') as file:
         lines = file.readlines()[1:]
 
@@ -29,25 +30,13 @@ def get_summary_rss(ps_output_file_path: str) -> str:
             line_list = i_line.split()
             weight += int(line_list[5])
 
-    if weight / 1024 < 1:
-        ...
-    else:
+    measure_count = 0
+    while weight > 1024:
+        measure_count += 1
         weight /= 1024
-        measure = 'KiB'
-        if weight / 1024 < 1:
-            ...
-        else:
-            weight /= 1024
-            measure = 'MiB'
-            if weight / 1024 < 1:
-                ...
-            else:
-                weight /= 1024
-                measure = 'GiB'
-                if weight / 1024 < 1:
-                    ...
 
-    return f'Memory load = {round(weight, 1)} {measure}'
+
+    return f'Memory load = {round(weight, 1)} {measure_list[measure_count]}'
 
 
 if __name__ == '__main__':

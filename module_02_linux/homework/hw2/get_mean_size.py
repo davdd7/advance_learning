@@ -9,6 +9,7 @@ $ ls -l | python3 get_mean_size.py
 
 import sys
 from statistics import mean, StatisticsError
+from typing import Tuple
 
 
 def humanistic_format(weight: float) -> str:
@@ -17,25 +18,12 @@ def humanistic_format(weight: float) -> str:
     :param weight: mean-weight
     :return: str
     """
-    measure = 'B'
-    if weight / 1024 < 1:
-        ...
-    else:
+    measure_list: Tuple[str, str, str, str, str] = ('B', 'KiB', 'MB', 'GiB', 'TB')
+    measure_count = 0
+    while weight > 1024:
+        measure_count += 1
         weight /= 1024
-        measure = 'KiB'
-        if weight / 1024 < 1:
-            ...
-        else:
-            weight /= 1024
-            measure = 'MiB'
-            if weight / 1024 < 1:
-                ...
-            else:
-                weight /= 1024
-                measure = 'GiB'
-                if weight / 1024 < 1:
-                    ...
-    return f'Mean-weight = {round(weight, 1)} {measure}'
+    return f'Mean-weight = {round(weight, 1)} {measure_list[measure_count]}'
 
 
 def get_mean_size(ls_output: list[str]) -> str:
