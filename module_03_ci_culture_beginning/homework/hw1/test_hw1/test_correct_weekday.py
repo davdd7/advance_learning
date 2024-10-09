@@ -50,3 +50,8 @@ class TestWeekday(unittest.TestCase):
     def test_sunday(self):
         response = self.app.get(self.base_url).data.decode()
         self.assertIn('Хорошего воскресенья', response)
+
+    def test_not_username(self):
+
+        with self.assertRaises(ValueError):
+            self.app.get('/hello-world/have a nice day')
