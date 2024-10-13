@@ -33,6 +33,8 @@ def add(date: str, number: int):
         month = int(date[4:5])
         day = int(date[5:7])
         print(year, month, day)
+    else:
+        raise ValueError('Date must be in format "YYYYMMDD"')
 
     storage.setdefault(year, {}).setdefault(month, {}).setdefault(day, 0)
     storage[year][month][day] += number
