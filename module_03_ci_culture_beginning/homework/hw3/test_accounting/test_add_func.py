@@ -22,6 +22,10 @@ class TestFunc(unittest.TestCase):
         accounting.app.config['DEBUG'] = False
         cls.app = accounting.app.test_client()
 
+    @classmethod
+    def tearDownClass(cls):
+        accounting.storage.clear()
+
     def test_add_function_text(self):
         add_new_expense = '20241019/400'
         response = self.app.get(self.add_url + add_new_expense)
