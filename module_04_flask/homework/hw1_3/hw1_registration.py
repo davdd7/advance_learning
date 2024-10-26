@@ -12,17 +12,26 @@
 from flask import Flask
 from flask_wtf import FlaskForm
 from wtforms import IntegerField, StringField
+from wtforms.validators import InputRequired, Email, NumberRange
+from wtforms.widgets.core import RangeInput
+
 from hw2_validators import number_length, NumberLength
 
 app = Flask(__name__)
 
 
 class RegistrationForm(FlaskForm):
-    email = StringField()
-    phone = IntegerField()
-    name = StringField()
-    address = StringField()
-    index = IntegerField()
+    email = StringField(validators=[InputRequired(), Email()])
+    phone = IntegerField(validators=[InputRequired(),
+                                     NumberLength(min=1000000000,
+                                                  max=9999999999,
+                                                  message='You must specify phone number with 10 numbers')])
+    name = StringField(validators=[InputRequired()])
+    address = StringField(validators=[InputRequired()])
+    index = IntegerField(validators=[InputRequired(message='You must specify index!'),
+                                     number_length(min=100000,
+                                                   max=999999,
+                                                   message='You must specify number between 100000 and 999999')])
     comment = StringField()
 
 
