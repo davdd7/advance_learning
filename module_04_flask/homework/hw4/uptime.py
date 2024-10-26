@@ -12,6 +12,7 @@ app = Flask(__name__)
 
 @app.route("/uptime", methods=['GET'])
 def uptime() -> str:
+
     ...
 
 
