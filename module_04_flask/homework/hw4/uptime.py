@@ -6,12 +6,19 @@
 """
 
 from flask import Flask
+import subprocess
 
 app = Flask(__name__)
 
 
 @app.route("/uptime", methods=['GET'])
 def uptime() -> str:
+    terminal_res_b = subprocess.run(['uptime'], stdout=subprocess.PIPE)
+
+    terminal_res_decode = terminal_res_b.stdout.decode()
+
+    result = terminal_res_decode.split()
+    return f'Working time: {result[2][:-1]}'
 
     ...
 
