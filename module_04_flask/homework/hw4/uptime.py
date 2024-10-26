@@ -20,7 +20,6 @@ def uptime() -> str:
     result = terminal_res_decode.split()
     return f'Working time: {result[2][:-1]}'
 
-    ...
 
 
 if __name__ == '__main__':
