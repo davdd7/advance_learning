@@ -11,12 +11,12 @@ class TestRedirect(unittest.TestCase):
         cls.path_to_stderr = 'test_stderr.txt'
 
     def test_flow_change(self):
-        with open(self.path_to_stdout, 'w') as test_stdout:
-            with open(self.path_to_stderr, 'w') as test_stderr:
+        with (open(self.path_to_stdout, 'w') as test_stdout,
+              open(self.path_to_stderr, 'w') as test_stderr):
 
-                with Redirect(stdout=test_stdout, stderr=test_stderr):
-                    print('Hello world!')
-                    raise ValueError('Test is Done!')
+            with Redirect(stdout=test_stdout, stderr=test_stderr):
+                print('Hello world!')
+                raise ValueError('Test is Done!')
 
 
         cases = [
