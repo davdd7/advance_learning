@@ -21,6 +21,7 @@ import random
 from collections import deque
 from dataclasses import dataclass
 from typing import Optional
+import re
 
 logger = logging.getLogger("tree_walk")
 
@@ -71,15 +72,48 @@ def get_tree(max_depth: int, level: int = 1) -> Optional[BinaryTreeNode]:
 
 
 def restore_tree(path_to_log_file: str) -> BinaryTreeNode:
-    pass
+    exp = r'\d+'
+    count = 0
+    root_dict = dict()
+    parent_key = None
+    with open(path_to_log_file, 'r') as file:
+
+        for i_line in file:
+            roots_list = re.findall(exp, i_line)
+            if count == 0:
+                parent_key = roots_list[0]
+                count += 1
+
+            if 'INFO' in i_line:
+                number = roots_list[0]
+                if number not in root_dict:
+                    root_dict[number] = BinaryTreeNode(int(number), left=None, right=None)
+
+            if "DEBUG" in i_line:
+                par_rt, child_root = roots_list[0], roots_list[1]
+                if child_root not in root_dict:
+                    root_dict[child_root] = BinaryTreeNode(int(child_root), left=None, right=None)
+                if 'left is not empty' in i_line:
+                    root_dict[par_rt].left = root_dict[child_root]
+                if 'right is not empty' in i_line:
+                    root_dict[par_rt].right = root_dict[child_root]
+
+    return root_dict[parent_key]
+
+
+
+
+
 
 
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(levelname)s:%(message)s",
-        filename="walk_log_4.txt",
+        filename="walk_log_6.txt",
     )
 
-    root = get_tree(7)
+    # root = get_tree(7)
+    root = restore_tree('walk_log_2.txt')
+    print(root)
     walk(root)
