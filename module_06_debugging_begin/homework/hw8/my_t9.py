@@ -17,11 +17,36 @@
 Напишите функцию my_t9, которая принимает на вход строку, состоящую из цифр 2–9,
 и возвращает список слов английского языка, которые можно получить из этой последовательности цифр.
 """
+import os
 from typing import List
 
 
 def my_t9(input_numbers: str) -> List[str]:
-    ...
+    if not 1 < len(input_numbers) < 10:
+        return ['ERROR! You must specify 2-9 characters']
+    for i_el in input_numbers:
+        if i_el.isalpha():
+            return [f'{i_el} - is not number! ERROR! YOU MUST SPECIFY ONLY NUMBERS!']
+
+    words_dict = {
+        '2': 'abc', '3':'def', '4': 'ghi', '5': 'jkl',
+        '6': 'mno', '7': 'pqrs', '8': 'tuv', '9':'wxyz'
+    }
+    result_list = list()
+    words_path = os.path.join(os.sep, 'usr/share/dict/words')
+    with open(words_path, 'r') as file:
+        for i_line in file:
+            flag = True
+            word = i_line[:-1]
+
+            if len(word) >= len(input_numbers):
+                for num, wrd in zip(input_numbers, word.lower()):
+                    if wrd not in words_dict[num]:
+                        flag = False
+                if flag:
+                    result_list.append(word)
+
+    return result_list
 
 
 if __name__ == '__main__':

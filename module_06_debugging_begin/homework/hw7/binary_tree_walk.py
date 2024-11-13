@@ -72,8 +72,15 @@ def get_tree(max_depth: int, level: int = 1) -> Optional[BinaryTreeNode]:
 
 
 def restore_tree(path_to_log_file: str) -> BinaryTreeNode:
-    exp = r'\d+'
-    count = 0
+    """
+    Func for restore tree with logs.
+
+    @param path_to_log_file: 'str' path to log file
+    @return: BinaryTreeNode
+    """
+
+    exp: str = r'\d+'
+    count: int = 0
     root_dict = dict()
     parent_key = None
     with open(path_to_log_file, 'r') as file:
