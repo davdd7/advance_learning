@@ -18,12 +18,26 @@
 import getpass
 import hashlib
 import logging
+import os.path
+import re
 
 logger = logging.getLogger("password_checker")
 
 
 def is_strong_password(password: str) -> bool:
-    return True
+    words_path = os.path.join(os.sep, 'usr/share/dict/words')
+    with open(words_path, 'r') as word:
+        for i_line in word:
+            # find using a regular expression
+            if len(i_line) > 6 and re.search(r'{}'.format(i_line.lower()[:-1]), password.lower()):
+                print('Find with re pattern')
+
+            # find with "base" method
+            if len(i_line) > 6 and i_line.lower()[:-1] in password.lower():
+                logger.warning(f'Password not stronger word! {password} == {i_line[:-1]}')
+                return True
+
+    return False
 
 
 def input_and_check_password() -> bool:
@@ -51,7 +65,13 @@ def input_and_check_password() -> bool:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.DEBUG)
+
+    is_strong_password('NhGbt14#lowery123KloUh78')
+
+    logging.basicConfig(level=logging.INFO,
+                        filename='stderr.txt',
+                        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                        datefmt='%H:%M:%S')
     logger.info("Вы пытаетесь аутентифицироваться в Skillbox")
     count_number: int = 3
     logger.info(f"У вас есть {count_number} попыток")
@@ -62,4 +82,5 @@ if __name__ == "__main__":
         count_number -= 1
 
     logger.error("Пользователь трижды ввёл не правильный пароль!")
+    logger.debug('Test info level.') # not displayed
     exit(1)

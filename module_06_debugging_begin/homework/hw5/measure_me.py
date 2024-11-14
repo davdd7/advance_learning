@@ -6,11 +6,40 @@
 в начале и в конце которой пишется "Enter measure_me" и "Leave measure_me".
 Сконфигурируйте логгер, запустите программу, соберите логи и посчитайте среднее время выполнения функции measure_me.
 """
+import json
 import logging
 import random
 from typing import List
 
 logger = logging.getLogger(__name__)
+
+class CustomFilter(logging.Filter):
+    def filter(self, record):
+        return 'measure_me' in record.msg
+
+
+class ListHandler(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.enter_time_msg = []
+        self.leave_time_msg = []
+
+    def emit(self, record):
+        if 'Enter' in record.msg:
+
+            self.enter_time_msg.append(record.created)
+        if 'Leave' in record.msg:
+
+            self.leave_time_msg.append(record.created)
+
+
+custom_filter = CustomFilter()
+list_handler = ListHandler()
+logger.addFilter(custom_filter)
+logger.addHandler(list_handler)
+
+def function_running_time():
+    pass
 
 
 def get_data_line(sz: int) -> List[int]:
@@ -60,7 +89,20 @@ def measure_me(nums: List[int]) -> List[List[int]]:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level="DEBUG")
+    logging.basicConfig(level="DEBUG",
+                        format='{"%(message)s": %(created)s}')
+
+
     for it in range(15):
         data_line = get_data_line(10 ** 3)
         measure_me(data_line)
+
+    diff_list = []
+
+    for mes_enter, mes_leave in zip(list_handler.enter_time_msg, list_handler.leave_time_msg):
+
+        diff = mes_leave - mes_enter
+        diff_list.append(diff)
+
+    average_time = sum(diff_list) / len(diff_list)
+    print('Average time: {} seconds'.format(round(average_time, 4)))

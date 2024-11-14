@@ -24,19 +24,30 @@ logger.info('Сообщение')
 
 Вам нужно дописать метод process так, чтобы в логах была всегда JSON-валидная строка.
 """
-
+import json
 import logging
 
 
 class JsonAdapter(logging.LoggerAdapter):
     def process(self, msg, kwargs):
-        new_message = msg
+        new_message: str = json.dumps(msg, ensure_ascii=False)
         return new_message, kwargs
 
 
 if __name__ == '__main__':
     logger = JsonAdapter(logging.getLogger(__name__))
-    logger.setLevel(logging.DEBUG)
+    logging.basicConfig(level=logging.DEBUG,
+                        format='{"time":"%(asctime)s}", '
+                               '"level":"%(levelname)s", '
+                               '"message":%(message)s}',
+                        datefmt='%H:%M:%S',
+                        filename='skillbox_json_message.log')
     logger.info('Сообщение')
     logger.error('Кавычка)"')
     logger.debug("Еще одно сообщение")
+    logger.debug("hi \n there \t")
+
+
+
+
+

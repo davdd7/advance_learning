@@ -31,5 +31,15 @@ def index():
     return 'Главная страница'
 
 
+@app.errorhandler(404)
+def error_catch(e):
+    available_paths = ''
+    for i_elem in app.url_map.iter_rules():
+        available_paths += str(i_elem) + '<br>'
+    return f'ERROR! Can\'t load page! List of available addresses: <br>{available_paths}', 404
+
+
 if __name__ == '__main__':
+
     app.run(debug=True)
+
