@@ -24,11 +24,11 @@ dict_config = {
             'formatter': 'base',
             'stream': sys.stdout
         },
-        'rotating_file_haandler': {
+        'rotating_file_handler': {
             'class': 'logging.handlers.TimedRotatingFileHandler',
             'level': 'INFO',
             'formatter': 'base',
-            'filename': 'INFO.log',
+            'filename': 'info.log',
             'when': 'S',
             'interval': 10,
             'backupCount': 0
