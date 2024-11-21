@@ -1,24 +1,16 @@
 import sys
 import logging
-from utils import string_to_operator, utils_logger
-from logger_helper import LevelFileHandler
+import logging.config
 
 
-app_logger = logging.getLogger(__name__)
+from utils import string_to_operator
+from log_config_file  import dict_config
 
-app_logger.setLevel('DEBUG')
 
-# уровень | логгер | время | номер строки | сообщение
+logging.config.dictConfig(dict_config)
 
-log_formatter = logging.Formatter(fmt='%(levelname)s | '
-                                      '%(name)s | %(asctime)s | '
-                                      '%(lineno)s | %(message)s',
-                                  datefmt='%H:%M:%S')
+app_logger = logging.getLogger('app_logger')
 
-level_log_handler = LevelFileHandler()
-level_log_handler.setFormatter(log_formatter)
-app_logger.addHandler(level_log_handler)
-utils_logger.addHandler(level_log_handler)
 
 
 def calc(args):
@@ -48,4 +40,4 @@ def calc(args):
 
 if __name__ == '__main__':
     # calc(sys.argv[1:])
-    calc('2+h')
+    calc('2+3')

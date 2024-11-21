@@ -1,9 +1,9 @@
-import logging
+import logging.config
 from typing import Union, Callable
 from operator import sub, mul, truediv, add
 
 
-utils_logger = logging.getLogger(__name__)
+utils_logger = logging.getLogger('utils_logger')
 
 
 OPERATORS = {
