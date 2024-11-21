@@ -1,3 +1,5 @@
+import sys
+
 from logger_helper import LevelFileHandler
 
 dict_config = {
@@ -20,7 +22,7 @@ dict_config = {
             'class': 'logging.StreamHandler',
             'level': 'DEBUG',
             'formatter': 'base',
-            'stream': 'ext:\\ sys.stdout'
+            'stream': sys.stdout
         }
     },
     'loggers': {
