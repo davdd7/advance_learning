@@ -1,27 +1,27 @@
 import sys
 import logging
-from utils import string_to_operator
+from utils import string_to_operator, utils_logger
 
 
-logger = logging.getLogger(__name__)
-logging.basicConfig()
+app_logger = logging.getLogger(__name__)
 
-logger.setLevel('DEBUG')
+app_logger.setLevel('DEBUG')
 
 # уровень | логгер | время | номер строки | сообщение
 
-# log_formatter = logging.Formatter(fmt='%(levelname)s | '
-#                                       '%(name)s | %(asctime)s | '
-#                                       '%(lineno)s | %(message)s',
-#                                   datefmt='%H:%M:%S')
-#
-# log_handler = logging.StreamHandler(stream=sys.stdout)
-# log_handler.setFormatter(log_formatter)
-# logger.addHandler(log_handler)
+log_formatter = logging.Formatter(fmt='%(levelname)s | '
+                                      '%(name)s | %(asctime)s | '
+                                      '%(lineno)s | %(message)s',
+                                  datefmt='%H:%M:%S')
+
+log_handler = logging.StreamHandler(stream=sys.stdout)
+log_handler.setFormatter(log_formatter)
+app_logger.addHandler(log_handler)
+utils_logger.addHandler(log_handler)
 
 
 def calc(args):
-    logger.info(f'Arguments: {args}')
+    app_logger.info(f'Arguments: {args}')
 
     num_1 = args[0]
     operator = args[1]
@@ -30,19 +30,19 @@ def calc(args):
     try:
         num_1 = float(num_1)
     except ValueError as e:
-        logger.error(f'Error while converting number 1 {e}')
+        app_logger.error(f'Error while converting number 1 {e}')
 
     try:
         num_2 = float(num_2)
     except ValueError as e:
-        logger.error(f'Error while converting number 2 {e}')
+        app_logger.error(f'Error while converting number 2 {e}')
 
     operator_func = string_to_operator(operator)
 
     result = operator_func(num_1, num_2)
 
-    logger.info(f'Result: {result}')
-    logger.info(f'{num_1} {operator} {num_2} = {result}')
+    app_logger.info(f'Result: {result}')
+    app_logger.info(f'{num_1} {operator} {num_2} = {result}')
 
 
 if __name__ == '__main__':

@@ -6,7 +6,6 @@ from operator import sub, mul, truediv, add
 utils_logger = logging.getLogger(__name__)
 
 
-
 OPERATORS = {
     '+': add,
     '-': sub,
