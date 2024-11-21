@@ -15,6 +15,11 @@ log_formatter = logging.Formatter(fmt='%(levelname)s | '
                                       '%(lineno)s | %(message)s',
                                   datefmt='%H:%M:%S')
 
+log_handler = logging.StreamHandler(stream=sys.stdout)
+log_handler.setFormatter(log_formatter)
+app_logger.addHandler(log_handler)
+utils_logger.addHandler(log_handler)
+
 level_log_handler = LevelFileHandler()
 level_log_handler.setFormatter(log_formatter)
 app_logger.addHandler(level_log_handler)
