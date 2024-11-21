@@ -4,8 +4,11 @@ from utils import string_to_operator
 
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(format='%(filename)s || %(levelname)s : %(message)s')
+logging.basicConfig()
+
 logger.setLevel('DEBUG')
+
+
 
 def calc(args):
     logger.info(f'Arguments: {args}')
