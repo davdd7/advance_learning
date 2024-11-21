@@ -29,7 +29,7 @@ dict_config = {
             'level': 'INFO',
             'formatter': 'base',
             'filename': 'info.log',
-            'when': 'S',
+            'when': 'H',
             'interval': 10,
             'backupCount': 0
         }
