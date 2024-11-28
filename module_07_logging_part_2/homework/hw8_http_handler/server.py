@@ -42,7 +42,7 @@ def logs():
     """
 
 
-    return f'{logs_list}', 200
+    return f'<pre>{logs_list}</pre>', 200
 
 
 # TODO запустить сервер
