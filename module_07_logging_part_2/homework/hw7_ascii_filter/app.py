@@ -18,6 +18,7 @@ app_logger = logging.getLogger('app_logger')
 
 def calc(args):
     app_logger.info(f'Arguments: {args}')
+
     app_logger.info('below is not displayed')
     app_logger.info('йцукен')
 
