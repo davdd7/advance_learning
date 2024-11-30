@@ -25,8 +25,7 @@ dict_config = {
             'class': 'logging.FileHandler',
             'level': 'DEBUG',
             'formatter': 'fileFormatter',
-            'filename': 'logfile.log',
-            'mode': 'w'
+            'filename': 'logfile.log'
 
         }
     },
