@@ -2,7 +2,7 @@ import configparser
 
 
 def ini_to_dict(ini_fille_path):
-    config = configparser.ConfigParser()
+    config = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
     config.read(ini_fille_path)
     for sect in config.sections():
         print(sect)
