@@ -22,10 +22,19 @@ with sqlite3.connect('hw_4_database.db') as conn:
     #            'ANOTHER AS (TOTAL_SAL - TOP10)'
     #            'SELECT 100 * ROUND(TOP10 / ANOTHER, 2)')
 
-    # request = ('SELECT 100 * ROUND(X / 1, 2) WHERE'
-    #            'X = SELECT SUM(salary) FROM TOP10, '
-    #            'TOP10 = SELECT SUM(salary) FROM salaries ORDER BY salary LIMIT (TOTAL * 0.1), '
-    #            'TOTAL = SELECT COUNT(*) FROM salaries')
+    request = ('WITH TOTAL_COUNT(Value) AS (SELECT COUNT(*) FROM salaries), '
+               'TOTAL_SALARIES(Value) AS (SELECT SUM(salary) FROM salaries), '
+               'TOP10(Value) AS (SELECT salary FROM salaries ORDER BY salary DESC LIMIT ((SELECT Value FROM TOTAL_COUNT) * 0.1)), '
+               'TOP10SUM(Value) AS (SELECT SUM(Value) FROM TOP10), '
+               'ANOTHER(Value) AS (SELECT (SELECT Value FROM TOTAL_SALARIES) - (SELECT Value FROM TOP10SUM)) '
+               'SELECT ROUND(100 * (SELECT Value FROM TOP10SUM) / (SELECT Value FROM ANOTHER), 2)')
+
+    # request = ('WITH TotalCount AS (SELECT COUNT(*) AS total_cnt FROM salaries), '
+    #            'Top10Percent AS (SELECT SUM(salary) AS top_10 '
+    #            'FROM salaries ORDER BY salary LIMIT (total_cnt FROM TotalCount) * 0.1, '
+    #            'TotalSum AS (SELECT SUM(salary) AS total_sum FROM salaries), '
+    #            'Another90 AS (SELECT total sum - (SELECT top_10 FROM Top10Percent) AS another FROM TotalSum) '
+    #            'SELECT 100 * ROUND((SELECT top_10 FROM Top10Percent) / (SELECT another FROM Another90), 2)')
 
     cursor.execute(request)
     result_4 = cursor.fetchone()[0]
