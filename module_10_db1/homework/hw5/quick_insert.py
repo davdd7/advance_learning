@@ -20,8 +20,10 @@ def find_insert_position(array: List[Number], number: Number) -> int:
         pos = (last + first) // 2
 
         if number < array[pos]:
-            last -= 1
-        elif number >= array[pos]:
+            last = pos
+        elif number > array[pos]:
+            first = pos
+        elif number == array[pos]:
             first += 1
 
     return first
