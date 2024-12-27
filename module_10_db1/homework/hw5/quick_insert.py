@@ -4,7 +4,28 @@ Number = Union[int, float, complex]
 
 
 def find_insert_position(array: List[Number], number: Number) -> int:
-    ...
+
+    pos = len(array) // 2 - 1
+    new_pos = None
+
+    while number > array[pos]:
+        if pos == new_pos:
+            break
+        else:
+            new_pos, pos = pos, (len(array) + pos) // 2 - 1
+
+    new_pos = None
+
+    while number < array[pos]:
+        if pos == new_pos:
+            break
+        else:
+            new_pos, pos = pos, pos // 2
+
+    while array[pos] <= number:
+        pos += 1
+
+    return pos
 
 
 if __name__ == '__main__':
