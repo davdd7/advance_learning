@@ -20,11 +20,19 @@ def fun2():
         time.sleep(0.25)
 
 
-t1: Thread = Thread(target=fun1)
-t2: Thread = Thread(target=fun2)
+t1: Thread = Thread(target=fun1, daemon=True)
+t2: Thread = Thread(target=fun2, daemon=True)
 try:
     t1.start()
     t2.start()
+
+    t1.join(timeout=0.1)
+    t2.join(timeout=0.1)
+
+    while t1.is_alive() or t2.is_alive():
+        time.sleep(0.1)
+
 except KeyboardInterrupt:
     print('\nReceived keyboard interrupt, quitting threads.')
+
     exit(1)
