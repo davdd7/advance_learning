@@ -12,4 +12,5 @@ def get_timestamp(timestamp: str) -> str:
 
 
 if __name__ == '__main__':
+
     app.run('127.0.0.1', port=8080)
