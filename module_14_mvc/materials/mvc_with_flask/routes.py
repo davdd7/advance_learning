@@ -1,7 +1,7 @@
 from flask import Flask, render_template
 from typing import List
 
-from models import init_db, get_all_books, DATA
+from models import init_db, get_all_books,get_book_with_author, get_books_count, DATA
 
 app: Flask = Flask(__name__)
 
@@ -34,6 +34,16 @@ def all_books() -> str:
     return render_template(
         'index.html',
         books=get_all_books(),
+        number=get_books_count()
+    )
+
+@app.route('/books/<author_name>')
+def find_author_book(author_name) -> str:
+
+    return render_template(
+        'index.html',
+        books=get_book_with_author(author=author_name),
+        number=get_books_count()
     )
 
 

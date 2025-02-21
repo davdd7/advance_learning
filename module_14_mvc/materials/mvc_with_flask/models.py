@@ -52,6 +52,31 @@ def init_db(initial_records: List[dict]) -> None:
             )
 
 
+def get_book_with_author(author: str) -> List[Book]:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT *
+                FROM 'table_books'
+                WHERE author = ?;
+            """,
+            (author, )
+        )
+        return [Book(*row) for row in cursor.fetchall()]
+
+
+def get_books_count() -> int:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute("""
+        SELECT COUNT(*)
+            FROM 'table_books'
+        """)
+        count, *_ = cursor.fetchone()
+        return count
+
+
 def get_all_books() -> List[Book]:
     with sqlite3.connect('table_books.db') as conn:
         cursor: sqlite3.Cursor = conn.cursor()
