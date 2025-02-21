@@ -36,8 +36,8 @@ def init_db(initial_records: List[dict]) -> None:
                 CREATE TABLE `table_books` (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, 
                     title TEXT, 
-                    author TEXT, 
-                )
+                    author TEXT
+                );
                 """
             )
             cursor.executemany(
@@ -50,6 +50,31 @@ def init_db(initial_records: List[dict]) -> None:
                     for item in initial_records
                 ]
             )
+
+
+def add_new_book_to_db(data: tuple) -> None:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO 'table_books' 
+            (title, author) VALUES (?, ?);
+            """,
+            data
+        )
+
+
+def books_count() -> int:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT COUNT(*)
+                FROM 'table_books'
+            """
+        )
+        return cursor.fetchone()[0]
+
 
 
 def get_all_books() -> List[Book]:
