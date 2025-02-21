@@ -52,15 +52,6 @@ INSERT INTO 'uefa_draw' (command_number, group_number)
     VALUES (?, ?);
 """
 
-class SuperCommand:
-    def __init__(self, command_number: int, command_name: str,
-                 command_country: str, command_level: str):
-        self.number = command_number
-        self.name = command_name
-        self.country = command_country
-        self.level = command_level
-
-
 def generate_test_data(
         cursor: sqlite3.Cursor,
         number_of_groups: int
