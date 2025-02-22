@@ -1,6 +1,7 @@
 import sqlite3
 from typing import Any, Optional, List
 
+
 DATA: List[dict] = [
     {'id': 0, 'title': 'A Byte of Python', 'author': 'Swaroop C. H.'},
     {'id': 1, 'title': 'Moby-Dick; or, The Whale', 'author': 'Herman Melville'},
