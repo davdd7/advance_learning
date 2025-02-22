@@ -75,9 +75,9 @@ def get_books_form() -> str:
 def get_book_info_with_id(book_id):
     add_popularity_point(book_id)
     books = get_book_with_id(book_id)
-    print(books)
+
     count = check_book_popularity(book_id)
-    print(count)
+
     return render_template(
         'index.html',
         books=books,

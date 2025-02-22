@@ -134,7 +134,7 @@ def check_book_popularity(book_id: int) -> int:
             (book_id, )
         )
         count, *_ = cursor.fetchone()
-        print(count)
+
         return count
 
 
