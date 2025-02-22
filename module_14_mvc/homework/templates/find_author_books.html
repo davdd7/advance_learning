@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-style-10">
+    <h1>Find your lovely author!<span>Feel this!</span></h1>
+    <form action="/books/author" method="post">
+
+        <div class="section"><span>1</span>Book title</div>
+        <div class="inner-wrap">
+<!--            <label>Book title<input type="text" name="book_title"/></label>-->
+            {{ form.name }}
+
+        </div>
+
+        <div class="button-section">
+
+            <input type="submit" name="Add new book"/>
+
+        </div>
+    </form>
+</div>
+{% endblock %}
