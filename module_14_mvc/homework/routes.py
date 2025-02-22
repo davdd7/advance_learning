@@ -1,11 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for, Response
 from typing import List
-import os
 
 from models import (init_db, get_all_books, DATA,
-                    add_new_book_to_db, books_count, find_books_with_author)
+                    add_new_book_to_db, books_count, find_books_with_author,
+                    get_book_with_id, add_popularity_point)
 from forms import NewBookForm, AuthorFind
-
+from module_14_mvc.homework.models import check_book_popularity
 
 app: Flask = Flask(__name__)
 
@@ -38,7 +38,8 @@ def all_books() -> str:
     return render_template(
         'index.html',
         books=get_all_books(),
-        count=books_count()
+        count=books_count(),
+        text='Total books in library'
     )
 
 @app.route('/books/author', methods=['GET', 'POST'])
@@ -60,7 +61,8 @@ def show_books():
     count = books_count()
     return render_template('index.html',
                            books=books,
-                           count=count)
+                           count=count,
+                           text='Total books in library')
 
 @app.route('/books/form', methods=['GET', 'POST'])
 def get_books_form() -> str:
@@ -68,6 +70,21 @@ def get_books_form() -> str:
         book_name, author, *_ = request.values.values()
         add_new_book_to_db((book_name, author))
     return render_template('add_book.html')
+
+@app.route('/books/<book_id>')
+def get_book_info_with_id(book_id):
+    add_popularity_point(book_id)
+    books = get_book_with_id(book_id)
+    print(books)
+    count = check_book_popularity(book_id)
+    print(count)
+    return render_template(
+        'index.html',
+        books=books,
+        text='This book shows',
+        count=count
+
+    )
 
 
 @app.route('/books/form_wtf', methods=['GET', 'POST'])
@@ -86,7 +103,7 @@ def get_books_form_wtf() -> Response | str:
 
 
 if __name__ == '__main__':
-    print(os.path.abspath(''))
+
     init_db(DATA)
     app.config["WTF_CSRF_ENABLED"] = False
     app.run(debug=True)

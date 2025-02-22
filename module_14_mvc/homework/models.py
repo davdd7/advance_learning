@@ -10,10 +10,11 @@ DATA: List[dict] = [
 
 class Book:
 
-    def __init__(self, id: int, title: str, author: str) -> None:
+    def __init__(self, id: int, title: str, author: str, count: int=0) -> None:
         self.id: int = id
         self.title: str = title
         self.author: str = author
+        self.count: int = count
 
     def __getitem__(self, item: str) -> Any:
         return getattr(self, item)
@@ -90,6 +91,69 @@ def find_books_with_author(name: str) -> List[Book]:
         return [Book(*row) for row in cursor.fetchall()]
 
 
+def add_new_column():
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.executescript("""
+        ALTER TABLE 'table_books' ADD COLUMN count INTEGER
+        """)
+
+def update_all_popularity():
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.executescript("""
+        UPDATE 'table_books'
+            SET count = 0
+        """)
+
+
+def add_popularity_point(book_id: int) -> None:
+
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE 'table_books'
+                SET count = count + 1
+                WHERE id = ?;
+            """,
+            (book_id, )
+        )
+        conn.commit()
+
+
+def check_book_popularity(book_id: int) -> int:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT count
+                FROM 'table_books'
+                WHERE id = ?
+            """,
+            (book_id, )
+        )
+        count, *_ = cursor.fetchone()
+        print(count)
+        return count
+
+
+def get_book_with_id(book_id: int) -> List[Book]:
+
+
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT * FROM `table_books`
+                WHERE id = ?
+            """,
+            (book_id, )
+        )
+
+        return [Book(*row) for row in cursor.fetchall()]
+
+
 def get_all_books() -> List[Book]:
     with sqlite3.connect('table_books.db') as conn:
         cursor: sqlite3.Cursor = conn.cursor()
@@ -99,3 +163,11 @@ def get_all_books() -> List[Book]:
             """
         )
         return [Book(*row) for row in cursor.fetchall()]
+
+if __name__ == '__main__':
+    # add_popularity_point(2)
+    # check_book_popularity(2)
+    ...
+    # get_book_with_id(2)
+    # add_new_column()
+    # update_all_popularity()
