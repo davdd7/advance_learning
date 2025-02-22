@@ -1,13 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, Response
 from typing import List
-
-from werkzeug import Response
+import os
 
 from models import (init_db, get_all_books, DATA,
                     add_new_book_to_db, books_count, find_books_with_author)
 from forms import NewBookForm, AuthorFind
 
-app: Flask = Flask('homework')
+
+app: Flask = Flask(__name__)
 
 
 def _get_html_table_for_books(books: List[dict]) -> str:
@@ -86,6 +86,7 @@ def get_books_form_wtf() -> Response | str:
 
 
 if __name__ == '__main__':
+    print(os.path.abspath(''))
     init_db(DATA)
     app.config["WTF_CSRF_ENABLED"] = False
     app.run(debug=True)

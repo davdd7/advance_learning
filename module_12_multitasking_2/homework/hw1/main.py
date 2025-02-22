@@ -116,5 +116,5 @@ def main():
     response_with_process_pool(names)
     response_with_threading_pool(names)
 
-if __name__ == '__main__':
-    main()
+# if __name__ == '__main__':
+#     main()
