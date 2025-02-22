@@ -1,6 +1,7 @@
 import sqlite3
 from typing import Any, Optional, List
 
+from module_11_multitasking.homework.hw2.main import cursor
 
 DATA: List[dict] = [
     {'id': 0, 'title': 'A Byte of Python', 'author': 'Swaroop C. H.'},
@@ -76,6 +77,19 @@ def books_count() -> int:
         )
         return cursor.fetchone()[0]
 
+
+def find_books_with_author(name: str) -> List[Book]:
+    with sqlite3.connect('table_books.db') as conn:
+        cursor: sqlite3.Cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT *
+                FROM 'table_books'
+                WHERE author = ?
+            """,
+            (name, )
+        )
+        return [Book(*row) for row in cursor.fetchall()]
 
 
 def get_all_books() -> List[Book]:

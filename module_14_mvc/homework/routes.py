@@ -1,12 +1,13 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, Response
 from typing import List
 
 from werkzeug import Response
 
-from models import init_db, get_all_books, DATA, add_new_book_to_db, books_count
-from forms import NewBookForm
+from models import (init_db, get_all_books, DATA,
+                    add_new_book_to_db, books_count, find_books_with_author)
+from forms import NewBookForm, AuthorFind
 
-app: Flask = Flask(__name__)
+app: Flask = Flask('homework')
 
 
 def _get_html_table_for_books(books: List[dict]) -> str:
@@ -40,6 +41,26 @@ def all_books() -> str:
         count=books_count()
     )
 
+@app.route('/books/author', methods=['GET', 'POST'])
+def get_books_with_author() -> Response | str:
+    form = AuthorFind()
+
+    if form.validate_on_submit():
+
+        author = form.name.data
+
+        return redirect(url_for('show_books', author=author))
+    return render_template('find_author_books.html',form=form)
+
+
+@app.route('/books/author/results')
+def show_books():
+    author = request.args.get('author')
+    books = find_books_with_author(author)
+    count = books_count()
+    return render_template('index.html',
+                           books=books,
+                           count=count)
 
 @app.route('/books/form', methods=['GET', 'POST'])
 def get_books_form() -> str:
