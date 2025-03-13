@@ -83,8 +83,8 @@ def booking() -> Response:
     room_id = data['roomId']
     first_name = data['firstName']
     last_name = data['lastName']
-    check_in = data['bookingDates']['checkIn']
-    check_out = data['bookingDates']['checkOut']
+    check_in = str(data['bookingDates']['checkIn'])
+    check_out = str(data['bookingDates']['checkOut'])
 
     if not check_booking_room(check_in, check_out, room_id):
         abort(409, description='Комната занята на эти даты')
