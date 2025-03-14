@@ -12,6 +12,7 @@
 from flask import Flask
 from flask_wtf import FlaskForm
 from wtforms import IntegerField, StringField
+from wtforms.fields.simple import EmailField
 from wtforms.validators import InputRequired, Email, NumberRange
 from wtforms.widgets.core import RangeInput
 
@@ -21,7 +22,7 @@ app = Flask(__name__)
 
 
 class RegistrationForm(FlaskForm):
-    email = StringField(validators=[InputRequired(), Email()])
+    email = EmailField(validators=[InputRequired(), Email()])
     phone = IntegerField(validators=[InputRequired(),
                                      NumberLength(min=1000000000,
                                                   max=9999999999,
