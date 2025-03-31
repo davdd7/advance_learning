@@ -1,61 +1,135 @@
 import sqlite3
 from dataclasses import dataclass
-from typing import Optional, Union, List, Dict
-
-DATA = [
-    {'id': 0, 'title': 'A Byte of Python', 'author': 'Swaroop C. H.'},
-    {'id': 1, 'title': 'Moby-Dick; or, The Whale', 'author': 'Herman Melville'},
-    {'id': 3, 'title': 'War and Peace', 'author': 'Leo Tolstoy'},
-]
+from typing import Optional, Union
 
 DATABASE_NAME = 'table_books.db'
 BOOKS_TABLE_NAME = 'books'
+AUTHOR_TABLE_NAME = 'authors'
+
+
+@dataclass
+class Author:
+    first_name: str
+    last_name: str
+    middle_name: Optional[str] = None
+    id: Optional[int] = None
+
+    def __getitem__(self, item) -> Union[int, str]:
+        return getattr(self, item)
 
 
 @dataclass
 class Book:
     title: str
-    author: str
+    author: Author
     id: Optional[int] = None
 
     def __getitem__(self, item: str) -> Union[int, str]:
         return getattr(self, item)
 
 
-def init_db(initial_records: List[Dict]) -> None:
+def valid_name(name:str) -> bool:
+    if not name:
+        return False
+
+    if not name[0].isupper():
+        return False
+
+    for char in name[1:]:
+        if not (char.isalpha() and char.islower()) and char not in '\'" ':
+            return False
+
+    return True
+
+
+def create_db() -> None:
+    with sqlite3.connect(DATABASE_NAME) as conn:
+        cursor = conn.cursor()
+
+        cursor.executescript(
+            f"""
+            CREATE TABLE IF NOT EXISTS `{BOOKS_TABLE_NAME}`(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, 
+                title TEXT,
+                author INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS '{AUTHOR_TABLE_NAME}'(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                first_name VARCHAR(50) NOT NULL,
+                last_name VARCHAR(50) NOT NULL,
+                middle_name VARCHAR(50)
+            );
+            """
+        )
+
+
+def _get_author_obj_from_row(row:tuple) -> Author:
+    return Author(id=row[0], first_name=row[1], last_name=row[2], middle_name=row[3])
+
+
+def get_author_by_id(author_id: int) -> Optional[Author]:
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
         cursor.execute(
             f"""
-            SELECT name FROM sqlite_master
-            WHERE type='table' AND name='{BOOKS_TABLE_NAME}';
-            """
+            SELECT * FROM {AUTHOR_TABLE_NAME}
+            WHERE id = ?
+            """,
+            (author_id, )
         )
-        exists = cursor.fetchone()
-        if not exists:
-            cursor.executescript(
-                f"""
-                CREATE TABLE `{BOOKS_TABLE_NAME}`(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT, 
-                    title TEXT,
-                    author TEXT
-                );
-                """
-            )
-            cursor.executemany(
-                f"""
-                INSERT INTO `{BOOKS_TABLE_NAME}`
-                (title, author) VALUES (?, ?)
-                """,
-                [
-                    (item['title'], item['author'])
-                    for item in initial_records
-                ]
-            )
+        author = cursor.fetchone()
+        if author:
+            return _get_author_obj_from_row(author)
+
+
+def get_author_id_by_name(author:Author) -> Optional[Author]:
+    with sqlite3.connect(DATABASE_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"""
+            SELECT * FROM {AUTHOR_TABLE_NAME}
+            WHERE first_name = ? 
+            AND last_name = ? 
+            AND middle_name = ? OR (? IS NULL AND middle_name IS NULL);
+            """,
+            (author.first_name, author.last_name, author.middle_name, author.middle_name)
+        )
+        author = cursor.fetchone()
+        if author:
+            return _get_author_obj_from_row(author)
+
+def add_author(author: Author) -> Author:
+    with sqlite3.connect(DATABASE_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"""
+            INSERT INTO '{AUTHOR_TABLE_NAME}'
+            (first_name, last_name, middle_name) VALUES (?, ?, ?)
+            """,
+            (author.first_name, author.last_name, author.middle_name)
+        )
+        author.id = cursor.lastrowid
+        return author
+
+
+def delete_author_by_id(author_id: int) -> None:
+    with sqlite3.connect(DATABASE_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"""
+            DELETE FROM {AUTHOR_TABLE_NAME}
+            WHERE id = ?
+            """,
+            (author_id, )
+        )
+        conn.commit()
 
 
 def _get_book_obj_from_row(row: tuple) -> Book:
-    return Book(id=row[0], title=row[1], author=row[2])
+    author_id_from_book = row[2]
+    author_obj = get_author_by_id(author_id_from_book)
+    if author_obj:
+        return Book(id=row[0], title=row[1], author=author_obj)
 
 
 def get_all_books() -> list[Book]:
@@ -67,6 +141,13 @@ def get_all_books() -> list[Book]:
 
 
 def add_book(book: Book) -> Book:
+    if not book.author.id:
+        author = get_author_id_by_name(book.author)
+        if not author:
+            book.author = add_author(book.author)
+        else:
+            book.author = author
+
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -74,7 +155,7 @@ def add_book(book: Book) -> Book:
             INSERT INTO `{BOOKS_TABLE_NAME}` 
             (title, author) VALUES (?, ?)
             """,
-            (book.title, book.author)
+            (book.title, book.author.id)
         )
         book.id = cursor.lastrowid
         return book
@@ -95,6 +176,13 @@ def get_book_by_id(book_id: int) -> Optional[Book]:
 
 
 def update_book_by_id(book: Book) -> None:
+    if not book.author.id:
+        author = get_author_id_by_name(book.author)
+        if not author:
+            book.author = add_author(book.author)
+        else:
+            book.author = author
+
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -103,7 +191,7 @@ def update_book_by_id(book: Book) -> None:
             SET title = ?, author = ?
             WHERE id = ?
             """,
-            (book.title, book.author, book.id)
+            (book.title, book.author.id, book.id)
         )
         conn.commit()
 
