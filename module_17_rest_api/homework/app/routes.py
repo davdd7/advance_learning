@@ -3,10 +3,9 @@ from flask_restful import Api, Resource
 from marshmallow import ValidationError
 
 from models import (
-    DATA,
     get_all_books,
-    init_db,
     add_book,
+    create_db
 )
 from schemas import BookSchema
 
@@ -34,5 +33,5 @@ class BookList(Resource):
 api.add_resource(BookList, '/api/books')
 
 if __name__ == '__main__':
-    init_db(initial_records=DATA)
+    create_db()
     app.run(debug=True)
