@@ -11,7 +11,8 @@ from models import (
     update_book_by_id,
     add_author,
     get_author_by_id,
-    delete_author_by_id
+    delete_author_by_id,
+    enable_foreign_key
 )
 from module_17_rest_api.homework.app.models import get_author_id_by_name
 
@@ -151,5 +152,6 @@ class AuthorsResource(Resource):
 
 
 if __name__ == '__main__':
+
     create_db()
     app.run(debug=True)

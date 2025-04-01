@@ -1,6 +1,8 @@
 import sqlite3
+from sqlite3 import Cursor
 from dataclasses import dataclass
 from typing import Optional, Union
+
 
 DATABASE_NAME = 'table_books.db'
 BOOKS_TABLE_NAME = 'books'
@@ -42,12 +44,20 @@ def valid_name(name:str) -> bool:
     return True
 
 
+def enable_foreign_key(cursor: Cursor) -> None:
+
+    cursor.executescript(
+        "PRAGMA foreign_keys = ON;"
+    )
+
+
 def create_db() -> None:
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
-
+        enable_foreign_key(cursor)
         cursor.executescript(
             f"""
+            
             CREATE TABLE IF NOT EXISTS `{BOOKS_TABLE_NAME}`(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, 
                 title TEXT,
@@ -115,6 +125,7 @@ def add_author(author: Author) -> Author:
 def delete_author_by_id(author_id: int) -> None:
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
+        enable_foreign_key(cursor)
         cursor.execute(
             f"""
             DELETE FROM {AUTHOR_TABLE_NAME}
@@ -199,6 +210,7 @@ def update_book_by_id(book: Book) -> None:
 def delete_book_by_id(book_id: int) -> None:
     with sqlite3.connect(DATABASE_NAME) as conn:
         cursor = conn.cursor()
+        enable_foreign_key(cursor)
         cursor.execute(
             f"""
             DELETE FROM {BOOKS_TABLE_NAME}
