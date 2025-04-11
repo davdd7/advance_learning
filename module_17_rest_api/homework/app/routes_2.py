@@ -1,6 +1,7 @@
 from flask import Flask, request
 from flask_restx import Api, Resource, fields, abort
 from marshmallow import ValidationError
+from werkzeug.serving import WSGIRequestHandler
 
 from models import (
     get_all_books,
@@ -174,4 +175,5 @@ class ExportSwagger(Resource):
 if __name__ == '__main__':
 
     create_db()
+    WSGIRequestHandler.protocol_version = "HTTP/1.1"
     app.run(debug=True)
