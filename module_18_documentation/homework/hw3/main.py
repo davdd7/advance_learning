@@ -1,6 +1,7 @@
 import operator
 from flask import Flask
 from flask_jsonrpc import JSONRPC
+from flask_jsonrpc.exceptions import JSONRPCError
 
 app = Flask(__name__)
 jsonrpc = JSONRPC(app, '/api', enable_web_browsable_api=True)
@@ -36,6 +37,74 @@ def add(a: float, b: float) -> float:
     """
     return operator.add(a, b)
 
+
+@jsonrpc.method('calc.subtract')
+def add(a: float, b: float) -> float:
+    """
+    Пример запроса:
+
+    $ curl -i -X POST -H "Content-Type: application/json; indent=4" \
+        -d '{
+            "jsonrpc": "2.0",
+            "method": "calc.subtract",
+            "params": {"a": 7.8, "b": 5.3},
+            "id": "1"
+        }' http://localhost:5000/api
+
+    {
+      "id": "1",
+      "jsonrpc": "2.0",
+      "result": 2.5
+    }
+    """
+    return operator.sub(a, b)
+
+
+@jsonrpc.method('calc.multiply')
+def add(a: float, b: float) -> float:
+    """
+    Пример запроса:
+
+    $ curl -i -X POST -H "Content-Type: application/json; indent=4" \
+        -d '{
+            "jsonrpc": "2.0",
+            "method": "calc.multiply",
+            "params": {"a": 5, "b": 2},
+            "id": "1"
+        }' http://localhost:5000/api
+
+    {
+      "id": "1",
+      "jsonrpc": "2.0",
+      "result": 10.0
+    }
+    """
+    return operator.mul(a, b)
+
+
+@jsonrpc.method('calc.divide')
+def add(a: float, b: float) -> float:
+    """
+    Пример запроса:
+
+    $ curl -i -X POST -H "Content-Type: application/json; indent=4" \
+        -d '{
+            "jsonrpc": "2.0",
+            "method": "calc.divide",
+            "params": {"a": 6.3, "b": 3},
+            "id": "1"
+        }' http://localhost:5000/api
+
+    {
+      "id": "1",
+      "jsonrpc": "2.0",
+      "result": 2.1
+    }
+    """
+    try:
+        return operator.truediv(a, b)
+    except ZeroDivisionError:
+        raise JSONRPCError(message='Division by zero')
 
 if __name__ == '__main__':
     app.run('0.0.0.0', debug=True)

@@ -1,6 +1,7 @@
 from flask import Flask, request
 from flask_restx import Api, Resource, fields, abort
 from marshmallow import ValidationError
+from werkzeug.serving import WSGIRequestHandler
 
 from models import (
     get_all_books,
@@ -17,9 +18,12 @@ from models import (
 from module_17_rest_api.homework.app.models import get_author_id_by_name
 
 from schemas import BookSchema, AuthorSchema
+import yaml
+import json
+
 
 app = Flask(__name__)
-api = Api(app)
+api = Api(app, doc='/docs')
 
 author_model = api.model('Author', {
     'id': fields.String(readonly=True, description='UUID автора'),
@@ -37,6 +41,8 @@ book_model = api.model('Book', {
 ns = api.namespace('api/books', description='Books operations')
 
 authors_ns = api.namespace('api/authors', description='Authors operations')
+
+api_ns = api.namespace('export_swagger', description='Export json and yml API documentation')
 
 
 @ns.route('/')
@@ -149,9 +155,25 @@ class AuthorsResource(Resource):
             abort(404, 'Author with id {} not founded'.format(id))
 
 
+@api_ns.route('/')
+class ExportSwagger(Resource):
+    @api_ns.doc('Export documentation')
+    def get(self):
+        data = api.__schema__
+
+        with open('swagger.json', 'w') as json_file:
+            json.dump(data, json_file, indent=4)
+
+        with open('swagger.yml', 'w') as yaml_file:
+            yaml.dump(data, yaml_file, default_flow_style=False)
+
+        return {'status': 'Documentation is loaded'}
+
+
 
 
 if __name__ == '__main__':
 
     create_db()
+    WSGIRequestHandler.protocol_version = "HTTP/1.1"
     app.run(debug=True)
