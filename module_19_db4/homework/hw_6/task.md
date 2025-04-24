@@ -4,20 +4,17 @@
 
 ```sql
 SELECT 
-	a2.group_id, 
-	avg(table_avg_lr_task.avg_task_read_listen) AS avg_rl_tasks
+	a2.group_id,
+	avg(assig_table.total_grade)
 FROM assignments a2
 JOIN (
-	SELECT 
+	SELECT
 		a.assisgnment_id,
-		avg(ag.grade) AS avg_task_read_listen
-	FROM students s
-	JOIN assignments a ON a.group_id  = s.group_id
-	JOIN assignments_grades ag ON ag.student_id = s.student_id 
-	GROUP BY a.assisgnment_id
-	HAVING (
-		a.assignment_text LIKE '%выучить%' OR a.assignment_text LIKE '%прочитать%'
-	)
-) table_avg_lr_task ON a2.assisgnment_id = table_avg_lr_task.assisgnment_id
+		ag.grade total_grade,
+		a.assignment_text
+	FROM assignments a
+	JOIN assignments_grades ag ON ag.assisgnment_id = a.assisgnment_id
+	WHERE (a.assignment_text LIKE '%выучить%' OR a.assignment_text LIKE '%прочитать%')
+) assig_table ON assig_table.assisgnment_id = a2.assisgnment_id
 GROUP BY a2.group_id
 ```
