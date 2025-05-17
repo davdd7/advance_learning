@@ -1,24 +1,26 @@
 from sqlalchemy import (
     create_engine, String, Date, DateTime,
-    Integer, case, func, Boolean
+    Integer, case, func, Boolean, ForeignKey
 )
 from sqlalchemy.orm import (
     sessionmaker, DeclarativeBase, Mapped,
-    mapped_column, validates
+    mapped_column, validates, relationship
 )
 from datetime import date, datetime, timedelta
 from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.ext.associationproxy import association_proxy,AssociationProxy
 
 from sqlalchemy.orm.session import Session as SessionType
 
 
-from typing import Optional
+from typing import Optional, Union
 import re
+
 
 class Base(DeclarativeBase):
     pass
 
-engine = create_engine("sqlite:///homework_20.db")
+engine = create_engine("sqlite:///homework_20.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
@@ -29,10 +31,21 @@ class Book(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     count: Mapped[int] = mapped_column(default=1)
     release_date: Mapped[date] = mapped_column(Date, nullable=False)
-    author_id: Mapped[int] = mapped_column(nullable=False)
+
+    author_id: Mapped[int] = mapped_column(ForeignKey='authors.id', ondelete='CASCADE')
+    author: Mapped['Author'] = relationship(back_populates='books', lazy='select') #оно по умолчанию
+
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='book', lazy='select') # тоже лези по-умолчанию
+
+    students: AssociationProxy[list['Student']] = association_proxy(
+        'loans', # то что ищем тут по классу - а именно взятые книги
+        'student', # к чему парсируем из промежуточной ассоциативной таблицы
+        creator=lambda student: ReceivingBooks(student=student) #type: ignore
+    )
+
 
     def to_json(self):
-        return {b.name: getattr(self, b.name) for b in self.__table__.columns}
+        return {b.name: getattr(self, b.name) for b in self.__table__.columns} #type: ignore
 
     def __repr__(self):
         repr_str = ''
@@ -48,6 +61,8 @@ class Author(Base):
     name: Mapped[str] = mapped_column(String(20), nullable=False)
     surname: Mapped[str] = mapped_column(String(20), nullable=False)
 
+    books: Mapped[list['Book']] = relationship(back_populates='author', lazy='select') # тоже по-умолчанию
+
 
 class Student(Base):
     __tablename__ = "students"
@@ -60,8 +75,15 @@ class Student(Base):
     average_score: Mapped[float] = mapped_column(nullable=False)
     scholarship: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='student', lazy='select') # по умолчанию. 1 запрос
+    books: AssociationProxy[list['Book']] = association_proxy(
+        'loans',
+        'students',
+        creator=lambda book: ReceivingBooks(book=book) #type: ignore
+    )
+
     def to_json(self):
-        return {s.name: getattr(self, s.name) for s in self.__table__.columns}
+        return {s.name: getattr(self, s.name) for s in self.__table__.columns} # type: ignore
 
     @validates('phone')
     def validate_phone_number(self, key, phone): # noqa
@@ -93,8 +115,15 @@ class ReceivingBooks(Base):
     __tablename__ = "receiving_books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    book_id: Mapped[int] = mapped_column(nullable=False)
-    student_id: Mapped[int] = mapped_column(nullable=False)
+
+    # Связь по внешнему ключу
+    book_id: Mapped[int] = mapped_column(ForeignKey='books.id', ondelete='CASCADE')
+    student_id: Mapped[int] = mapped_column(ForeignKey='students.id', ondelete='CASCADE')
+
+    #Двунаправленная связь
+    book: Mapped['Book'] = relationship(back_populates='loans', lazy='joined') #lazy-joined - и книги и студенты должны выгружаться из БД
+    student: Mapped['Student'] = relationship(back_populates='loans', lazy='joined')
+    # Другие параметры таблицы
     date_of_issue: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
     date_of_return: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
@@ -121,4 +150,11 @@ class ReceivingBooks(Base):
                 f'student_id: {self.student_id}\n'
                 f'date_of_issue: {self.date_of_issue}\n'
                 f'date_of_return: {self.date_of_return}')
+
+
+def create_loan(so: Union[Book, Student]) -> _CreatorProtocol:
+    if isinstance(so, Book):
+        return ReceivingBooks(student=so)
+    elif isinstance(so, Student):
+        return ReceivingBooks(book=so)
 
