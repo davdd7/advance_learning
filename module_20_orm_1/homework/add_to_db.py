@@ -16,5 +16,14 @@ from models import Book, Author, Student, session, ReceivingBooks
 #
 # session.commit()
 
-# print((session.query(Book).filter(Book.id == 1).one_or_none()))
-print(session.query(ReceivingBooks).filter(ReceivingBooks.id == 1).one_or_none())
+# print((session.query(Book).filter(Book.id ==
+if __name__ == '__main__':
+    # student1 = session.query(Student).first()
+    # book1 = session.query(Book).first()
+    # student1.books.append(book1)
+    # session.commit()
+    # print(student1)
+    rec_book = session.query(Book).first()
+
+    student = session.query(Student).filter(Student.id == rec_book.students[0].id).all()
+    print(student)

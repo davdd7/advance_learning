@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask import Flask, jsonify, request
-
+from sqlalchemy import func
 
 from models import Base, session, Book, ReceivingBooks, Student, engine
 
@@ -83,7 +83,7 @@ def return_a_book():
     return {'status': 'OK'}
 
 
-@app.route('/books/search/<string:query>')
+@app.route('/books/search/<string:query>', methods=['GET'])
 def find_books_with_title(query):
     if not query:
         return {'error': 'empty query'}
@@ -94,6 +94,14 @@ def find_books_with_title(query):
     for book in books:
         books_list.append(book.to_json())
     return jsonify(founded_books=books_list), 200
+
+
+# Количество оставшихся книг у автора
+@app.route('/books/<int:author_id>', methods=['GET'])
+def count_books_of_author(author_id):
+    books_count = session.query(func.sum(Book.count)).filter(Book.author_id == author_id).scalar()
+
+    return {'books_count': books_count}
 
 if __name__ == '__main__':
     app.run(debug=True)

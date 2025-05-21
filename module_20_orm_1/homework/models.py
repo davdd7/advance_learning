@@ -27,16 +27,23 @@ session = Session()
 class Book(Base):
     __tablename__ = "books"
 
+    # Основные поля таблицы книг
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     count: Mapped[int] = mapped_column(default=1)
     release_date: Mapped[date] = mapped_column(Date, nullable=False)
 
-    author_id: Mapped[int] = mapped_column(ForeignKey='authors.id', ondelete='CASCADE')
+    # Связь таблицы книг с таблицей авторов (1 автор много книг)
+    author_id: Mapped[int] = mapped_column(ForeignKey('authors.id', ondelete='CASCADE'))
     author: Mapped['Author'] = relationship(back_populates='books', lazy='select') #оно по умолчанию
 
-    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='book', lazy='select') # тоже лези по-умолчанию
+    #связь с взятыми книгами
+    # Формирует список забронированных книг
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='book',
+                                                         lazy='select',
+                                                         cascade='all, delete-orphan') # тоже лези по-умолчанию
 
+    # Список студентов проксируется через ассоциативную таблицу
     students: AssociationProxy[list['Student']] = association_proxy(
         'loans', # то что ищем тут по классу - а именно взятые книги
         'student', # к чему парсируем из промежуточной ассоциативной таблицы
@@ -75,7 +82,11 @@ class Student(Base):
     average_score: Mapped[float] = mapped_column(nullable=False)
     scholarship: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
-    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='student', lazy='select') # по умолчанию. 1 запрос
+    # список
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='student',
+                                                         lazy='select',
+                                                         cascade='all, delete-orphan') # по умолчанию. 1 запрос
+
     books: AssociationProxy[list['Book']] = association_proxy(
         'loans',
         'students',
@@ -109,16 +120,14 @@ class Student(Base):
                 f"scholarship {self.scholarship}")
 
 
-
-
 class ReceivingBooks(Base):
     __tablename__ = "receiving_books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
     # Связь по внешнему ключу
-    book_id: Mapped[int] = mapped_column(ForeignKey='books.id', ondelete='CASCADE')
-    student_id: Mapped[int] = mapped_column(ForeignKey='students.id', ondelete='CASCADE')
+    book_id: Mapped[int] = mapped_column(ForeignKey('books.id', ondelete='CASCADE'))
+    student_id: Mapped[int] = mapped_column(ForeignKey('students.id', ondelete='CASCADE'))
 
     #Двунаправленная связь
     book: Mapped['Book'] = relationship(back_populates='loans', lazy='joined') #lazy-joined - и книги и студенты должны выгружаться из БД
@@ -152,9 +161,69 @@ class ReceivingBooks(Base):
                 f'date_of_return: {self.date_of_return}')
 
 
-def create_loan(so: Union[Book, Student]) -> _CreatorProtocol:
-    if isinstance(so, Book):
-        return ReceivingBooks(student=so)
-    elif isinstance(so, Student):
-        return ReceivingBooks(book=so)
+if __name__ == '__main__':
+    Base.metadata.create_all(bind=engine)
 
+    author1 = Author(
+        name='Лев',
+        surname='Толстой'
+    )
+
+    author2 = Author(
+        name='Александр',
+        surname='Пушкин'
+    )
+
+    book1 = Book(
+        name='Война и мир',
+        count=5,
+        author=author1,
+        release_date=date(1867, 1, 1)
+    )
+    book2 = Book(
+        name='Анна Каренина',
+        count=3,
+        author=author1,
+        release_date=date(1878, 1, 1)
+    )
+
+    book3 = Book(
+        name='Дубровский',
+        count=4,
+        author=author2,
+        release_date=date(1841, 1, 1)
+    )
+    book4 = Book(
+        name='Пиковая дама',
+        count=3,
+        author=author2,
+        release_date=date(1834, 1, 1)
+    )
+
+    student1 = Student(
+        name='Иван',
+        surname='Попов',
+        phone='9998567456',
+        email='ip@example.ru',
+        average_score=3.89
+    )
+    student2 = Student(
+        name='Петя',
+        surname='Маслов',
+        phone='9937418912',
+        email='pm@example.ru',
+        average_score=4.12
+    )
+    student3 = Student(
+        name='Коля',
+        surname='Семенов',
+        phone='9826455131',
+        email='ks@example.ru',
+        average_score=3.89
+    )
+
+    session.add_all(
+        [author1, author2, student1, student2, student3, book1, book2, book3, book4]
+    )
+
+    session.commit()
