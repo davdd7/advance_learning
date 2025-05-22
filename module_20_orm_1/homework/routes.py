@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import Flask, jsonify, request
 from sqlalchemy import func
 
-from models import Base, session, Book, ReceivingBooks, Student, engine
+from models import Base, session, Book, ReceivingBooks, Student, engine, Author
 
 app = Flask(__name__)
 app.config['JSON_AS_ASCII'] = False
@@ -102,6 +102,36 @@ def count_books_of_author(author_id):
     books_count = session.query(func.sum(Book.count)).filter(Book.author_id == author_id).scalar()
 
     return {'books_count': books_count}
+
+
+@app.route('/books/<int:student_id>/unread_books', methods=['GET'])
+def authors_books_unread(student_id: int):
+    """
+    Возвращает список книг, которые студент не читал у тех авторов, чьи книги он уже читал
+    @param student_id:
+    @return:
+    """
+    unread_books_json = []
+
+    authors_ids = session.query(Book.author_id) \
+        .join(ReceivingBooks) \
+        .filter(ReceivingBooks.student_id == student_id) \
+        .distinct() \
+        .all()
+
+    authors_ids = [a[0] for a in authors_ids]
+    print(authors_ids)
+
+    unread_books = session.query(Book) \
+        .where(Book.author_id.in_(authors_ids)) \
+        .where(~Book.loans.any(student_id=student_id))
+
+    for ub in unread_books:
+        unread_books_json.append(ub.to_json())
+
+    return jsonify(unread_books=unread_books_json), 200
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)
