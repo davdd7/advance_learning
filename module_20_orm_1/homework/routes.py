@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask import Flask, jsonify, request
-from sqlalchemy import func
+from sqlalchemy import func, extract
 
 from models import Base, session, Book, ReceivingBooks, Student, engine, Author
 
@@ -56,6 +56,22 @@ def issue_a_book():
     session.add(receiving_book)
     session.commit()
     return {"status": "OK"}
+
+
+@app.route('/books/average', methods=['GET'])
+def average_books_loans_in_month():
+    books_in_month_subquery = session.query(
+        ReceivingBooks.student_id, func.count(ReceivingBooks.id).label('book_count')
+    ).where(
+        extract('year', ReceivingBooks.date_of_issue) == 2025,
+        extract('month', ReceivingBooks.date_of_issue) == 5
+    ).group_by(
+        ReceivingBooks.student_id
+    ).subquery()
+
+    avg_books_loans = session.query(func.avg(books_in_month_subquery.c.book_count)).scalar()
+
+    return {'avg_loans': avg_books_loans}
 
 
 @app.route('/books/return', methods=['POST'])

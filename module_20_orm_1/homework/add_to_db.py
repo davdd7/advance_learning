@@ -1,4 +1,5 @@
 import datetime
+from sqlalchemy import func, extract
 
 from models import Book, Author, Student, session, ReceivingBooks
 
@@ -27,24 +28,61 @@ if __name__ == '__main__':
     #
     # student = session.query(Student).filter(Student.id == rec_book.students[0].id).all()
     # print(student)
-    student_id = 1
+    # student_id = 1
+    #
+    # # Получаем список айди авторов
+    # authors_ids = session.query(Book.author_id)\
+    #     .join(ReceivingBooks)\
+    #     .filter(ReceivingBooks.student_id == student_id)\
+    #     .distinct()\
+    #     .all()
+    #
+    # authors_ids = [a[0] for a in authors_ids]
+    # print(authors_ids)
+    #
+    # unread_books = session.query(Book)\
+    #     .where(Book.author_id.in_(authors_ids))\
+    #     .where(~Book.loans.any(student_id=student_id))
+    #
+    # # получить весь список книг у этого автора по айди
+    # # Получить те книги, которые не читал
+    #
+    # for b in unread_books:
+    #     print(b)
 
-    # Получаем список айди авторов
-    authors_ids = session.query(Book.author_id)\
-        .join(ReceivingBooks)\
-        .filter(ReceivingBooks.student_id == student_id)\
-        .distinct()\
-        .all()
+# Получить среднее количество книг, которые студенты брали в этом месяце
+    """
+    Среднее количество должно быть по количеству книг
+    
+    - найти записи о взятии книг с началом в этом месяце
+    - получить книги по каждому студенту, в количестве взятий
+    - получить среднее по ним. Попробовать агрегатную ф-ю avg или суммировать и делить на cnt
+    """
+    def check_date(some_date: datetime, year: int, month: int):
+        return some_date.year == year and some_date.month == month
+    # date_of_loan = session.query(ReceivingBooks.date_of_issue).first()
+    # print(check_date(date_of_loan[0], 2025, 5))
 
-    authors_ids = [a[0] for a in authors_ids]
-    print(authors_ids)
+    books_in_month = session.query(ReceivingBooks).\
+        where(ReceivingBooks.date_of_return.is_(None)).\
+        where(extract('year', ReceivingBooks.date_of_issue) == '2025').\
+        where(extract('month', ReceivingBooks.date_of_issue) == '5').\
+        all()
 
-    unread_books = session.query(Book)\
-        .where(Book.author_id.in_(authors_ids))\
-        .where(~Book.loans.any(student_id=student_id))
+    books_in_month_subquery = session.query(
+        ReceivingBooks.student_id, func.count(ReceivingBooks.id).label('book_count')
+    ).where(
+        extract('year', ReceivingBooks.date_of_issue) == 2025,
+        extract('month', ReceivingBooks.date_of_issue) == 5
+    ).group_by(
+        ReceivingBooks.student_id
+    ).subquery()
 
-    # получить весь список книг у этого автора по айди
-    # Получить те книги, которые не читал
+    avg_books_loans = session.query(func.avg(books_in_month_subquery.c.book_count)).scalar()
 
-    for b in unread_books:
-        print(b)
+    print(avg_books_loans)
+
+
+
+
+

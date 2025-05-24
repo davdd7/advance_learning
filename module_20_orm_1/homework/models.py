@@ -133,7 +133,7 @@ class ReceivingBooks(Base):
     book: Mapped['Book'] = relationship(back_populates='loans', lazy='joined') #lazy-joined - и книги и студенты должны выгружаться из БД
     student: Mapped['Student'] = relationship(back_populates='loans', lazy='joined')
     # Другие параметры таблицы
-    date_of_issue: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
+    date_of_issue: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     date_of_return: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
     @hybrid_property
