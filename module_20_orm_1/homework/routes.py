@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask import Flask, jsonify, request
-from sqlalchemy import func, extract
+from sqlalchemy import func, extract, desc
 
 from models import Base, session, Book, ReceivingBooks, Student, engine, Author
 
@@ -120,6 +120,27 @@ def count_books_of_author(author_id):
     return {'books_count': books_count}
 
 
+@app.route('/books/popular', methods=['GET'])
+def most_popular_book():
+    good_students = session.query(Student.id).where(Student.average_score >= 4).all()
+
+    good_students_id = [st[0] for st in good_students]
+
+    popular_book_id = session.query(
+        ReceivingBooks.book_id,
+        func.count(ReceivingBooks.id).label('count')
+    ).where(
+        ReceivingBooks.student_id.in_(good_students_id)
+    ).group_by(
+        ReceivingBooks.book_id
+    ).order_by(
+        desc('count')
+    ).limit(1).first()
+
+    popular_book = session.query(Book).where(Book.id == popular_book_id[0]).one_or_none()
+    return popular_book.to_json(), 200
+
+
 @app.route('/books/<int:student_id>/unread_books', methods=['GET'])
 def authors_books_unread(student_id: int):
     """
@@ -147,6 +168,17 @@ def authors_books_unread(student_id: int):
 
     return jsonify(unread_books=unread_books_json), 200
 
+@app.route('/students/top', methods=['GET'])
+def get_top_students():
+    top_students = session.query(Student, func.count(ReceivingBooks.id).label('count')). \
+        join(ReceivingBooks). \
+        group_by(Student.id). \
+        order_by(desc('count')). \
+        limit(10).all()
+
+    top_students_list = [st[0].to_json() for st in top_students]
+
+    return jsonify(top_students=top_students_list), 200
 
 
 if __name__ == '__main__':
