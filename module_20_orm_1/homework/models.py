@@ -1,38 +1,58 @@
 from sqlalchemy import (
     create_engine, String, Date, DateTime,
-    Integer, case, func, Boolean
+    Integer, case, func, Boolean, ForeignKey
 )
 from sqlalchemy.orm import (
     sessionmaker, DeclarativeBase, Mapped,
-    mapped_column, validates
+    mapped_column, validates, relationship
 )
 from datetime import date, datetime, timedelta
 from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.ext.associationproxy import association_proxy,AssociationProxy
 
 from sqlalchemy.orm.session import Session as SessionType
 
 
-from typing import Optional
+from typing import Optional, Union
 import re
+
 
 class Base(DeclarativeBase):
     pass
 
-engine = create_engine("sqlite:///homework_20.db")
+engine = create_engine("sqlite:///homework_20.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
 class Book(Base):
     __tablename__ = "books"
 
+    # Основные поля таблицы книг
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     count: Mapped[int] = mapped_column(default=1)
     release_date: Mapped[date] = mapped_column(Date, nullable=False)
-    author_id: Mapped[int] = mapped_column(nullable=False)
+
+    # Связь таблицы книг с таблицей авторов (1 автор много книг)
+    author_id: Mapped[int] = mapped_column(ForeignKey('authors.id', ondelete='CASCADE'))
+    author: Mapped['Author'] = relationship(back_populates='books', lazy='select') #оно по умолчанию
+
+    #связь с взятыми книгами
+    # Формирует список забронированных книг
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='book',
+                                                         lazy='select',
+                                                         cascade='all, delete-orphan') # тоже лези по-умолчанию
+
+    # Список студентов проксируется через ассоциативную таблицу
+    students: AssociationProxy[list['Student']] = association_proxy(
+        'loans', # то что ищем тут по классу - а именно взятые книги
+        'student', # к чему парсируем из промежуточной ассоциативной таблицы
+        creator=lambda student: ReceivingBooks(student=student) #type: ignore
+    )
+
 
     def to_json(self):
-        return {b.name: getattr(self, b.name) for b in self.__table__.columns}
+        return {b.name: getattr(self, b.name) for b in self.__table__.columns} #type: ignore
 
     def __repr__(self):
         repr_str = ''
@@ -48,6 +68,8 @@ class Author(Base):
     name: Mapped[str] = mapped_column(String(20), nullable=False)
     surname: Mapped[str] = mapped_column(String(20), nullable=False)
 
+    books: Mapped[list['Book']] = relationship(back_populates='author', lazy='select') # тоже по-умолчанию
+
 
 class Student(Base):
     __tablename__ = "students"
@@ -60,8 +82,32 @@ class Student(Base):
     average_score: Mapped[float] = mapped_column(nullable=False)
     scholarship: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
+    # список
+    loans: Mapped[list['ReceivingBooks']] = relationship(back_populates='student',
+                                                         lazy='select',
+                                                         cascade='all, delete-orphan') # по умолчанию. 1 запрос
+
+    books: AssociationProxy[list['Book']] = association_proxy(
+        'loans',
+        'students',
+        creator=lambda book: ReceivingBooks(book=book) #type: ignore
+    )
+
     def to_json(self):
-        return {s.name: getattr(self, s.name) for s in self.__table__.columns}
+        return {s.name: getattr(self, s.name) for s in self.__table__.columns} # type: ignore
+
+
+    @validates('email')
+    def validate_email(self, key, email):
+        if not email:
+            raise ValueError("Email cannot be empty")
+
+        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(pattern, email):
+            raise ValueError("Invalid email format. Example: user@example.com")
+
+        return email.lower()
+
 
     @validates('phone')
     def validate_phone_number(self, key, phone): # noqa
@@ -87,15 +133,20 @@ class Student(Base):
                 f"scholarship {self.scholarship}")
 
 
-
-
 class ReceivingBooks(Base):
     __tablename__ = "receiving_books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    book_id: Mapped[int] = mapped_column(nullable=False)
-    student_id: Mapped[int] = mapped_column(nullable=False)
-    date_of_issue: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
+
+    # Связь по внешнему ключу
+    book_id: Mapped[int] = mapped_column(ForeignKey('books.id', ondelete='CASCADE'))
+    student_id: Mapped[int] = mapped_column(ForeignKey('students.id', ondelete='CASCADE'))
+
+    #Двунаправленная связь
+    book: Mapped['Book'] = relationship(back_populates='loans', lazy='joined') #lazy-joined - и книги и студенты должны выгружаться из БД
+    student: Mapped['Student'] = relationship(back_populates='loans', lazy='joined')
+    # Другие параметры таблицы
+    date_of_issue: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     date_of_return: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
     @hybrid_property
@@ -122,3 +173,70 @@ class ReceivingBooks(Base):
                 f'date_of_issue: {self.date_of_issue}\n'
                 f'date_of_return: {self.date_of_return}')
 
+
+if __name__ == '__main__':
+    Base.metadata.create_all(bind=engine)
+
+    author1 = Author(
+        name='Лев',
+        surname='Толстой'
+    )
+
+    author2 = Author(
+        name='Александр',
+        surname='Пушкин'
+    )
+
+    book1 = Book(
+        name='Война и мир',
+        count=5,
+        author=author1,
+        release_date=date(1867, 1, 1)
+    )
+    book2 = Book(
+        name='Анна Каренина',
+        count=3,
+        author=author1,
+        release_date=date(1878, 1, 1)
+    )
+
+    book3 = Book(
+        name='Дубровский',
+        count=4,
+        author=author2,
+        release_date=date(1841, 1, 1)
+    )
+    book4 = Book(
+        name='Пиковая дама',
+        count=3,
+        author=author2,
+        release_date=date(1834, 1, 1)
+    )
+
+    student1 = Student(
+        name='Иван',
+        surname='Попов',
+        phone='9998567456',
+        email='ip@example.ru',
+        average_score=3.89
+    )
+    student2 = Student(
+        name='Петя',
+        surname='Маслов',
+        phone='9937418912',
+        email='pm@example.ru',
+        average_score=4.12
+    )
+    student3 = Student(
+        name='Коля',
+        surname='Семенов',
+        phone='9826455131',
+        email='ks@example.ru',
+        average_score=3.89
+    )
+
+    session.add_all(
+        [author1, author2, student1, student2, student3, book1, book2, book3, book4]
+    )
+
+    session.commit()
