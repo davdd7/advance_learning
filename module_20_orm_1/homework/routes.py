@@ -1,9 +1,17 @@
 from datetime import datetime
+import csv
+from io import TextIOWrapper
+import chardet
+
+import logging
 
 from flask import Flask, jsonify, request
 from sqlalchemy import func, extract, desc
 
 from models import Base, session, Book, ReceivingBooks, Student, engine, Author
+
+logging.basicConfig(level='INFO')
+logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 app.config['JSON_AS_ASCII'] = False
@@ -179,6 +187,49 @@ def get_top_students():
     top_students_list = [st[0].to_json() for st in top_students]
 
     return jsonify(top_students=top_students_list), 200
+
+
+@app.route('/students/upload', methods=['POST'])
+def upload_students_from_csv():
+
+    if 'file' not in request.files:
+        return {'error': 'not some_file'}
+
+    file = request.files['file']
+
+    # raw = file.read()
+    # encoding = chardet.detect(raw)['encoding']
+    # content = raw.decode(encoding)
+    # print(content)
+
+    csv_file = TextIOWrapper(file.stream, encoding='utf-8-sig')
+
+    reader = csv.DictReader(csv_file, delimiter=';')
+
+    def correct_float_data(float_data:str):
+        if ',' in float_data:
+            float_data = float_data.replace(',', '.')
+        return float(float_data)
+
+    def check_bool(bool_str: str):
+        if bool_str == '':
+            return False
+        return True
+
+    students_list_fi = []
+    for row in reader:
+        students_list_fi.append({
+            'name': row['name'],
+            'surname': row['surname'],
+            'phone': row['phone'],
+            'email': row['email'],
+            'average_score': correct_float_data(row['average_score']),
+            'scholarship': check_bool(row['scholarship'])
+        })
+    return students_list_fi
+    # session.bulk_insert_mappings(Student, students_list_fi)
+    # session.commit()
+
 
 
 if __name__ == '__main__':

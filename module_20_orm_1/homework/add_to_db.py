@@ -1,5 +1,7 @@
 import datetime
 from sqlalchemy import func, extract, desc
+import csv
+from io import TextIOWrapper
 
 from models import Book, Author, Student, session, ReceivingBooks
 
@@ -112,13 +114,20 @@ if __name__ == '__main__':
     # Найти ТОП-10 самых читающих студентов
     # Просмотреть по loans??
 
-    top_students = session.query(Student, func.count(ReceivingBooks.id).label('count')).\
-        join(ReceivingBooks).\
-        group_by(Student.id).\
-        order_by(desc('count')).\
-        limit(10).all()
+    # top_students = session.query(Student, func.count(ReceivingBooks.id).label('count')).\
+    #     join(ReceivingBooks).\
+    #     group_by(Student.id).\
+    #     order_by(desc('count')).\
+    #     limit(10).all()
+    #
+    # top_students_list = [st[0] for st in top_students]
 
-    top_students_list = [st[0] for st in top_students]
+    # Работа с файлом csv
+    with open('new_file_somecsv.csv', encoding='utf-8-sig', newline='') as csv_fi:
+        reader = csv.DictReader(csv_fi, delimiter=';')
+        for row in reader:
+            print(row)
+
 
 
 

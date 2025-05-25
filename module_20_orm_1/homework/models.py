@@ -96,6 +96,19 @@ class Student(Base):
     def to_json(self):
         return {s.name: getattr(self, s.name) for s in self.__table__.columns} # type: ignore
 
+
+    @validates('email')
+    def validate_email(self, key, email):
+        if not email:
+            raise ValueError("Email cannot be empty")
+
+        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(pattern, email):
+            raise ValueError("Invalid email format. Example: user@example.com")
+
+        return email.lower()
+
+
     @validates('phone')
     def validate_phone_number(self, key, phone): # noqa
         if not re.fullmatch(r'9\d{9}', phone):
