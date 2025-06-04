@@ -8,7 +8,9 @@ import logging
 import os
 
 from celery_tasks import process_image_blur_celery as blur_loading
+from celery_tasks import send_single_email
 from celery_config import celery
+from tets_mail_sender import receivers
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -67,6 +69,35 @@ def get_celery_group_status_by_id(group_id):
             'total': total
         }
     ), 200
+
+
+@app.route('/subscribe', methods=['POST'])
+def subscribe_for_week_email():
+    data = request.get_json()
+    rec_email = data['email']
+    receivers[rec_email] = True
+    msg = 'Спасибо, что подписались! Теперь каждую неделю вам будут приходить письма!'
+
+    send_single_email(rec_email, msg)
+    print(f'SUBSCRIBES: {receivers}')
+    return {'status': 'ok'}
+
+
+@app.route('/unsubscribe', methods=['POST'])
+def unsubscribe_week_email():
+    data = request.get_json()
+    rec_email = data['email']
+    if not rec_email in receivers:
+        return jsonify({
+            'error': f'not subscriber with email {rec_email}'
+        })
+    receivers[rec_email] = False
+    msg = 'Жаль, что отписались! Теперь каждую неделю вам не будут приходить письма!'
+
+    send_single_email(rec_email, msg)
+
+    return {'status': 'ok'}
+
 
 
 if __name__ == '__main__':
