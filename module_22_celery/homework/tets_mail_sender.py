@@ -3,13 +3,16 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Dict, List
 import os
+from config import SMTP_USER, SMTP_PASSWORD
 
 # Настройки SMTP-сервера (для Gmail)
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587  # Для TLS
 
-EMAIL = os.getenv('EMAIL')
-PASSWORD = os.getenv('PASSWORD')
+# EMAIL = os.getenv('EMAIL')
+# PASSWORD = os.getenv('PASSWORD')
+EMAIL = SMTP_USER
+PASSWORD = SMTP_PASSWORD
 
 receivers = {}
 

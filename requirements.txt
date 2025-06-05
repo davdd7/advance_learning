@@ -21,3 +21,4 @@ PyYAML~=6.0.2
 SQLAlchemy~=2.0.40
 celery~=5.5.2
 pillow~=11.2.1
+kombu~=5.5.3

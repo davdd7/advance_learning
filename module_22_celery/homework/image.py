@@ -1,21 +1,20 @@
 """
 Здесь происходит логика обработки изображения
 """
+from io import BytesIO
+import zipfile
+import os
 
-from typing import Optional
 
-from PIL import Image, ImageFilter
+def create_zip_file(output_path):
+    zip_buffer = BytesIO()
 
+    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zipf:
+        for img in output_path:
+            base_name = os.path.basename(img)
+            with open(img, 'rb') as sm:
+                img_data = sm.read()
+                zipf.writestr(base_name, img_data)
 
-def blur_image(src_filename: str, dst_filename: Optional[str] = None):
-    """
-    Функция принимает на вход имя входного и выходного файлов.
-    Применяет размытие по Гауссу со значением 5.
-    """
-    if not dst_filename:
-        dst_filename = f'blur_{src_filename}'
-
-    with Image.open(src_filename) as img:
-        img.load()
-        new_img = img.filter(ImageFilter.GaussianBlur(5))
-        new_img.save(dst_filename)
+    zip_buffer.seek(0)
+    return zip_buffer.getvalue()

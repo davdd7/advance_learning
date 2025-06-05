@@ -1,25 +1,20 @@
 """
 В этом файле будут Celery-задачи
 """
-import random
-import time
-from celery import Celery, shared_task, group
+
+from celery import shared_task, group
 from PIL import Image, ImageFilter
 import os
-from celery.schedules import crontab
 
-from celery_config import celery
+
 from tets_mail_sender import get_active_subscribes, send_message
+
+COUNT = 0
 
 UPLOADS_PATH = os.path.abspath('uploads')
 
-def get_group_id_stats(group_id: str):
-    ...
-
-
-@celery.task(name='celery_tasks.process_image_blur_celery')
+@shared_task
 def process_image_blur_celery(image_file_name):
-    # time.sleep(5)
 
     try:
         with Image.open(image_file_name) as img:
@@ -31,20 +26,17 @@ def process_image_blur_celery(image_file_name):
             blurred_img.save(output_path)
         os.remove(image_file_name)
 
-        return f'{image_file_name} BLURED LOADED'
+        return output_path
     except BaseException as e:
         return f'{base_name} EXCEPTION {e}'
 
 
-# @celery.on_after_configure.connect
-# def setup_periodic_tasks(sender: Celery, **kwargs):
-#     sender.add_periodic_task(
-#         crontab(hour=16, minute=39, day_of_week=2),
-#         send_message_weekly_at_monday.s()
-#     )
+# @shared_task
+# def test_why(some_str):
+#     return some_str * 2
 
 
-# Это я просто отправляю без предварительной аутентификации и групповой отправки
+
 @shared_task
 def send_message_weekly_at_monday():
     some_msg = 'ЕЖЕНЕДЕЛЬНАЯ РАССЫЛКА!'
@@ -61,9 +53,6 @@ def send_message_weekly_at_monday():
 def send_single_email(receiver, msg):
     send_message(receiver, msg)
     return f'sent for {receiver}'
-
-
-
 
 
 if __name__ == '__main__':
