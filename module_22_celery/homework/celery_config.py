@@ -14,7 +14,7 @@ celery = Celery(
 celery.conf.beat_schedule = {
     'weekly-email-task': {
         "task": "celery_tasks.send_message_weekly_at_monday",
-        "schedule": crontab()
+        "schedule": crontab(hour=8, minute=0, day_of_week=1)
     }
 }
 
