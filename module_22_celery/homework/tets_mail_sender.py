@@ -2,6 +2,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Dict, List
+from db_models import session, Receiver
 import os
 from config import SMTP_USER, SMTP_PASSWORD
 
@@ -14,13 +15,12 @@ SMTP_PORT = 587  # Для TLS
 EMAIL = SMTP_USER
 PASSWORD = SMTP_PASSWORD
 
-receivers = {}
-
 def get_active_subscribes() -> List[str]:
     rec_list = []
-    for key, val in receivers.items():
-        if val:
-            rec_list.append(key)
+    query = session.query(Receiver).filter(Receiver.subscribe == True).all()
+    print(query)
+    for receiver_data in query:
+        rec_list.append(receiver_data[1])
     return rec_list
 
 
@@ -44,3 +44,7 @@ def send_message(receiver, body_msg):
         print("Письмо успешно отправлено!")
     except Exception as e:
         print(f"Ошибка при отправке: {e}")
+
+
+if __name__ == '__main__':
+    ...

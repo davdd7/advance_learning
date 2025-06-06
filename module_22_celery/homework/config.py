@@ -11,7 +11,9 @@
 
 import os
 
+
 SMTP_USER = os.getenv('EMAIL')
 SMTP_HOST = "smtp.gmail.com"
+
 SMTP_PASSWORD = os.getenv('PASSWORD')
 SMTP_PORT = 587

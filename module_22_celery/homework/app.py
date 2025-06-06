@@ -1,18 +1,19 @@
 """
 В этом файле будет ваше Flask-приложение
 """
-from celery import group
+from celery import group, chain
 from celery.result import GroupResult
 from flask import Flask, request, jsonify
 import logging
 import os
-from kombu import uuid
 
-from celery_tasks import process_image_blur_celery, send_single_email, test_why
-from celery_config import celery
-from tets_mail_sender import receivers
-from mail import send_email
+from celery_tasks import process_image_blur_celery, send_single_email
 from image import create_zip_file
+from celery_config import celery
+from db_models import Base, engine
+from mail import send_email
+from db_models import session, Receiver
+
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -27,7 +28,8 @@ def process_blurring_images():
     print(f'COUNT {COUNT}')
     sv_fls = request.files.getlist('files')
     receiver_email = request.form.get('email')
-    order_id = uuid()
+    session.add(Receiver(email=receiver_email))
+    session.commit()
 
     files_loaded_list_paths = []
     for fi in sv_fls:
@@ -36,21 +38,16 @@ def process_blurring_images():
         saved_path = os.path.abspath(os.path.join('loaded', str(COUNT) + '.jpg'))
         files_loaded_list_paths.append(saved_path)
         fi.save(saved_path)
-    blurred_path_list = []
     for fi_path in files_loaded_list_paths:
-        blurred_path_list.append(process_image_blur_celery(fi_path))
+        print(fi_path)
 
-    # test_group = group(
-    #     test_why.s(fp) for fp in blurred_path_list
-    # )
-    # result_of_test = test_group.apply_async()
-    # result_of_test.save()
+    blurred_task_group = group(process_image_blur_celery.s(fi_path) for fi_path in files_loaded_list_paths)
+    result_blur = blurred_task_group.apply_async()
 
-    zf = create_zip_file(blurred_path_list)
+    zf = create_zip_file(result_blur.get())
+    send_email(zf, receiver_email, result_blur.id)
 
-    send_email(zf, receiver_email, order_id)
-
-    return jsonify({'status': 'ok', 'email': receiver_email, 'res-id': result_of_test.id}), 202
+    return jsonify({'status': 'ok', 'email': receiver_email, 'order_id': result_blur.id}), 202
 
 
 @app.route('/status/<string:group_id>', methods=['GET'])
@@ -85,30 +82,41 @@ def get_celery_group_status_by_id(group_id):
 def subscribe_for_week_email():
     data = request.get_json()
     rec_email = data['email']
-    receivers[rec_email] = True
-    msg = 'Спасибо, что подписались! Теперь каждую неделю вам будут приходить письма!'
+    query = session.query(Receiver).filter(Receiver.email == rec_email, Receiver.subscribe == False).first()
+    if not query:
+        session.add(Receiver(email=rec_email))
+        session.commit()
+        msg = 'Спасибо, что подписались! Теперь каждую неделю вам будут приходить письма!'
 
-    send_single_email(rec_email, msg)
-    print(f'SUBSCRIBES: {receivers}')
-    return {'status': 'ok'}
+        send_single_email(rec_email, msg)
+
+        return {'status': 'ok'}
+    else:
+        return {'error': 'you are still subscribed'}
 
 
 @app.route('/unsubscribe', methods=['POST'])
 def unsubscribe_week_email():
     data = request.get_json()
     rec_email = data['email']
-    if not rec_email in receivers:
-        return jsonify({
-            'error': f'not subscriber with email {rec_email}'
-        })
-    receivers[rec_email] = False
-    msg = 'Жаль, что отписались! Теперь каждую неделю вам не будут приходить письма!'
+    receiver = session.query(Receiver).filter(Receiver.email == rec_email).first()
+    if receiver:
+        if receiver.subscribe:
+            receiver.subscribe = False
+            session.commit()
+            msg = 'Жаль, что отписались! Теперь каждую неделю вам не будут приходить письма!'
 
-    send_single_email(rec_email, msg)
+            send_single_email(rec_email, msg)
+            return {'status': 'ok'}
+        else:
+            return {'error': 'you are still unsubscribed'}
 
-    return {'status': 'ok'}
+    else:
+        return {'error': 'you are not in our list'}
+
 
 
 
 if __name__ == '__main__':
+    Base.metadata.create_all(bind=engine)
     app.run(debug=True)
