@@ -1,7 +1,6 @@
 from datetime import datetime
 import csv
 from io import TextIOWrapper
-import chardet
 
 import logging
 
