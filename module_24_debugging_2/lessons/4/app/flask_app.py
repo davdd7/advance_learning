@@ -9,6 +9,7 @@ metrics = PrometheusMetrics(app)
 
 
 @app.route('/one')
+@metrics.counter(name='count_of_one', description='check one route counter')
 def first_route():
     time.sleep(random.random() * 0.2)
     return 'ok'
