@@ -22,3 +22,5 @@ SQLAlchemy~=2.0.40
 celery~=5.5.3
 pillow~=11.2.1
 kombu~=5.5.3
+aiohttp~=3.12.13
+aiofiles~=24.1.0
