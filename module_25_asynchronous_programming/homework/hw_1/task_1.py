@@ -1,5 +1,6 @@
 import asyncio
 from pathlib import Path
+import time
 
 import aiohttp
 
@@ -34,11 +35,13 @@ async def write_and_save_to_disk_contextmanager(fp, data):
 
 async def get_all_cats():
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(15)) as client:
-        tasks = [get_cat(client, i) for i in range(10)]
+        tasks = [get_cat(client, i) for i in range(100)]
         await asyncio.gather(*tasks)
 
 def main():
+    start = time.time()
     asyncio.run(get_all_cats())
+    print('Время на асинхронном контекстном менеджере: {:.4}'.format(time.time() - start))
 
 
 if __name__ == "__main__":
