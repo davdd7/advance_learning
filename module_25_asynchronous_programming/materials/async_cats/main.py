@@ -1,18 +1,19 @@
 import asyncio
 from pathlib import Path
+import time
 
 import aiohttp
 import aiofiles
 
 URL = 'https://cataas.com/cat'
-CATS_WE_WANT = 10
+CATS_WE_WANT = 100
 OUT_PATH = Path(__file__).parent / 'cats'
 OUT_PATH.mkdir(exist_ok=True, parents=True)
 OUT_PATH = OUT_PATH.absolute()
 
 async def get_cat(client: aiohttp.ClientSession, idx: int) -> bytes:
     async with client.get(URL) as response:
-        print(response.status)
+        # print(response.status)
         result = await response.read()
         await write_to_disk(result, idx)
 
@@ -31,8 +32,9 @@ async def get_all_cats():
 
 
 def main():
-    res = asyncio.run(get_all_cats())
-    print(len(res))
+    start = time.time()
+    asyncio.run(get_all_cats())
+    print('Время на AIOFILES: {:.4}'.format(time.time() - start))
 
 
 if __name__ == '__main__':
