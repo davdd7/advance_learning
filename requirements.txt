@@ -24,3 +24,5 @@ pillow~=11.2.1
 kombu~=5.5.3
 aiohttp~=3.12.13
 aiofiles~=24.1.0
+bs4~=0.0.2
+beautifulsoup4~=4.13.4
