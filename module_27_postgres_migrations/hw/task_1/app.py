@@ -78,6 +78,27 @@ def search_coffee():
     })
 
 
+@app.route('/coffee/reviews', methods=['GET'])
+def get_unique_reviews():
+    reviews = []
+
+    coffee = Coffee.query.all()
+
+    if not coffee:
+        return jsonify({
+            'error': 'no coffee in DB'
+        })
+
+    for co in coffee:
+        for some_r in co.reviews:
+            if some_r not in reviews:
+                reviews.append(some_r)
+
+    return jsonify({
+        'status': 'OK',
+        'result': reviews
+    })
+
 
 if __name__ == '__main__':
     with app.app_context():
