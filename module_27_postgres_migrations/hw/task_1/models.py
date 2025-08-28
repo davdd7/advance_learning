@@ -1,8 +1,9 @@
+from flask import jsonify
 from flask_sqlalchemy import SQLAlchemy
 import requests
 import random
 from sqlalchemy.dialects.postgresql import TSVECTOR
-from sqlalchemy import func, text
+from sqlalchemy import func, cast, String
 
 db = SQLAlchemy()
 
@@ -57,6 +58,21 @@ class User(db.Model):
     coffee_id = db.Column(db.Integer, db.ForeignKey('coffee.id'))
 
     coffee = db.relationship('Coffee', backref=db.backref('users', lazy=True))
+
+    def to_json(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'has_sale': self.has_sale,
+            'address': self.address,
+            'coffee_id': self.coffee_id
+        }
+
+    @classmethod
+    def get_users_by_country(cls, country_name):
+        return cls.query.filter(
+            func.lower(cast(cls.address['country'], String)).ilike(f'%{country_name.lower()}%')
+        ).all()
 
 
 def get_coffee_from_api():

@@ -13,4 +13,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "sleep 10 && python init_db.py && gunicorn -c gunicorn.conf.py app:app"]
+CMD ["sh", "-c", "sleep 10 && python init_db.py && gunicorn -c gunicorn.conf.py app:app --reload"]

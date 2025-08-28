@@ -17,20 +17,20 @@ import requests
 
 addresses = []
 names = []
-coffee = requests.get('https://dummyjson.com/products/search?q=coffee', timeout=5)
-print(coffee.json()['products'])
+coffee = requests.get('https://dummyjson.com/users', timeout=5)
+print(coffee.json())
 
-for _ in coffee.json()['products']:
-    for i in _['reviews']:
-        email = i['reviewerEmail']
-        if email not in addresses:
-            addresses.append(email)
-            names.append(i['reviewerName'])
-        if len(addresses) == 10:
-            break
-    if len(addresses) == 10:
-        break
-
-print(addresses)
-print(names)
+# for _ in coffee.json()['products']:
+#     for i in _['reviews']:
+#         email = i['reviewerEmail']
+#         if email not in addresses:
+#             addresses.append(email)
+#             names.append(i['reviewerName'])
+#         if len(addresses) == 10:
+#             break
+#     if len(addresses) == 10:
+#         break
+#
+# print(addresses)
+# print(names)
 

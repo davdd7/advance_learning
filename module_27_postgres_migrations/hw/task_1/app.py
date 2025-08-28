@@ -19,6 +19,7 @@ db.init_app(app)
 def hello_world():
     return 'Hello world!'
 
+
 @app.route('/users', methods=['POST'])
 def create_user():
     data = request.get_json()
@@ -52,6 +53,23 @@ def create_user():
         'name': name,
         'coffee_prefer': coffee_title
     })
+
+
+@app.route('/users/country', methods=['GET'])
+def search_by_country():
+    search_terms = request.args.get('q', '').strip()
+
+    if not search_terms:
+        return jsonify({
+            'error': 'not query params',
+            'result': [user.to_json() for user in User.query.limit(5).all()]
+        })
+
+    return jsonify({
+        'status': 'OK',
+        'res': [user.to_json() for user in User.get_users_by_country(search_terms)]
+    })
+
 
 @app.route('/coffee/search', methods=['GET'])
 def search_coffee():
