@@ -53,6 +53,31 @@ def create_user():
         'coffee_prefer': coffee_title
     })
 
+@app.route('/coffee/search', methods=['GET'])
+def search_coffee():
+    search_terms = request.args.get('q', '').strip()
+
+    if not search_terms:
+        return {
+            'error': 'пустой поисковый запрос'
+        }
+
+    coffee = Coffee.full_search(search_terms).limit(20).all()
+
+    res = [{
+        'id': co.id,
+        'title': co.title,
+        'category': co.category,
+        'description': co.description,
+        'reviews': co.reviews
+    } for co in coffee]
+
+    return jsonify({
+        'count': len(res),
+        'result': res
+    })
+
+
 
 if __name__ == '__main__':
     with app.app_context():

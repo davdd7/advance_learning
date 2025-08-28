@@ -4,3 +4,4 @@ psycopg2-binary
 flask-sqlalchemy
 gevent>=1.4
 requests
+sqlalchemy

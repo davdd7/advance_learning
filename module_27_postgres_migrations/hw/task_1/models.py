@@ -1,6 +1,8 @@
 from flask_sqlalchemy import SQLAlchemy
 import requests
 import random
+from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy import func, text
 
 db = SQLAlchemy()
 
@@ -12,6 +14,34 @@ class Coffee(db.Model):
     category = db.Column(db.String(200))
     description = db.Column(db.String(200))
     reviews = db.Column(db.JSON, default=list)
+
+    ts_vector = db.Column(TSVECTOR,
+                              db.Computed("to_tsvector('russian', coalesce(title, ''))",
+                                          persisted=True))
+
+    __table_args__ = (
+        db.Index(
+            'ix_coffee_title',
+            'ts_vector',
+            postgresql_using='gin'
+        ),
+    )
+
+    @classmethod
+    def full_search(cls, pat: str):
+
+        if not pat.strip():
+            return cls.query.limit(10)
+
+        ts_query = ' & '.join([f'{word}:*' for word in pat.split() if word])
+
+        ts_query_obj = func.to_tsquery('russian', ts_query)
+
+        return cls.query.filter(
+            cls.ts_vector.op('@@')(ts_query_obj)
+        ).order_by(
+            func.ts_rank(cls.ts_vector, ts_query_obj).desc()
+        )
 
     def __repr__(self):
         return f"Coffee {self.title}"
@@ -27,6 +57,7 @@ class User(db.Model):
     coffee_id = db.Column(db.Integer, db.ForeignKey('coffee.id'))
 
     coffee = db.relationship('Coffee', backref=db.backref('users', lazy=True))
+
 
 def get_coffee_from_api():
     resp = requests.get('https://dummyjson.com/products/search?q=coffee', timeout=5)
@@ -77,6 +108,7 @@ def initialize_data():
         db.session.add_all(users)
 
         db.session.commit()
+
 
 if __name__ == '__main__':
     pass
