@@ -57,6 +57,10 @@ class User(db.Model):
     address = db.Column(db.JSON)
     coffee_id = db.Column(db.Integer, db.ForeignKey('coffee.id'))
 
+    surname = db.Column(db.String(20))
+
+    patronomic = db.Column(db.String(20))
+
     coffee = db.relationship('Coffee', backref=db.backref('users', lazy=True))
 
     def to_json(self):
