@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from flask import Blueprint, request, jsonify
+from sqlalchemy import select
 
 from module_29_testing.hw.app.db.models import Client, Parking, ClientParking, db
 
@@ -19,7 +20,7 @@ def parking_entrance():
     client_id = data.get('client_id')
     parking_id = data.get('parking_id')
 
-    if not client_id or not Client.query.get(client_id):
+    if not client_id or not db.session.get(Client, client_id):
         return jsonify({
             'error': f'Client not found'
         })
@@ -29,7 +30,7 @@ def parking_entrance():
             'error': f'No parking id'
         })
 
-    parking = Parking.query.get(parking_id)
+    parking = db.session.get(Parking, parking_id)
 
     if not parking:
         return jsonify({
@@ -83,7 +84,7 @@ def leave_parking():
             'error': 'no data with this client and parking'
         })
 
-    client = Client.query.get(client_id)
+    client = db.session.get(Client, client_id)
 
 
     if not client.credit_card:
@@ -92,7 +93,7 @@ def leave_parking():
         })
 
 
-    parking = Parking.query.get(parking_id)
+    parking = db.session.get(Parking, parking_id)
 
     parking.count_available_places += 1
 
